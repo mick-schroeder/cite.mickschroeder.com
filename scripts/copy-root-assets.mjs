@@ -26,6 +26,9 @@ async function copyRootAssets() {
       return { fname, copied: true };
     }),
   );
+  // Cloudflare response headers, kept outside src/static so they aren't also served
+  await fs.copy(path.join(projectRoot, "src", "_headers"), path.join(buildDir, "_headers"));
+  results.push({ fname: "_headers", copied: true });
   const copied = results.filter((r) => r.copied).map((r) => r.fname);
   if (copied.length) {
     console.log(`[copy-root-assets] Copied to build/: ${copied.join(", ")}`);

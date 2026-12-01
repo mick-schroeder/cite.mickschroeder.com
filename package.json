@@ -165,6 +165,7 @@
     "stylelint-scss": "^6.12.1",
     "tailwindcss": "^3.4.14",
     "terser": "^5.44.0",
-    "typescript": "^5.6.3"
+    "typescript": "^5.6.3",
+    "wrangler": "^4.170.0"
   }
 }

@@ -38,6 +38,16 @@ To obtain production-ready files use the following npm command:
 
 `npm run build`
 
+## Deploy
+
+`build/` is served as static files on [Cloudflare Workers](https://developers.cloudflare.com/workers/static-assets/)
+(free plan), set up in [`wrangler.jsonc`](wrangler.jsonc) and deployed by the `publish`
+workflow on every push to `master`. Response headers are in [`src/_headers`](src/_headers).
+GitHub needs the `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` secrets and the
+`TRANSLATION_SERVER_URL` variable (the translation server on AWS Lambda, the
+`TranslationServer` stack). To try the build locally on Cloudflare's runtime:
+`npm run build && npx wrangler dev`.
+
 ## Configuration
 
 It's possible to provide configuration parameters for the build (both in development and production) using configuration files and/or environment variables.
