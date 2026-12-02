@@ -39,19 +39,16 @@ const handler = (req, resp) => {
       resp.statusMessage = `Translation Server not available at ${translateURL}: ${err}`;
       resp.end();
     });
+  } else if (/^\/(terms|privacy)(\/|\.html)?$/.test(req.url)) {
+    // Like src/_redirects in production: the shared pages on www
+    const page = req.url.startsWith("/terms") ? "terms" : "privacy-policy";
+    resp.writeHead(301, { Location: `https://www.mickschroeder.com/${page}/` });
+    resp.end();
   } else if (req.url == "/faq") {
     fs.readFile(path.join(__dirname, "..", "build", "faq.html"), (err, buf) => {
       resp.setHeader("Content-Type", "text/html");
       resp.end(buf);
     });
-  } else if (req.url == "/terms") {
-    fs.readFile(
-      path.join(__dirname, "..", "build", "terms.html"),
-      (err, buf) => {
-        resp.setHeader("Content-Type", "text/html");
-        resp.end(buf);
-      },
-    );
   } else if (!process.env.NO_HYDRATE && req.url.match(/[a-z0-9]{32}/)) {
     fs.readFile(
       path.join(__dirname, "..", "build", "hydrate.html"),

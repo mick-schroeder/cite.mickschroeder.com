@@ -26,9 +26,16 @@ async function copyRootAssets() {
       return { fname, copied: true };
     }),
   );
-  // Cloudflare response headers, kept outside src/static so they aren't also served
-  await fs.copy(path.join(projectRoot, "src", "_headers"), path.join(buildDir, "_headers"));
-  results.push({ fname: "_headers", copied: true });
+  // Cloudflare config, kept outside src/static so it isn't also served:
+  // response headers, and redirects for the old terms and privacy URLs
+  // (now on www.mickschroeder.com). Required, so a missing one fails the build.
+  for (const fname of ["_headers", "_redirects"]) {
+    await fs.copy(
+      path.join(projectRoot, "src", fname),
+      path.join(buildDir, fname),
+    );
+    results.push({ fname, copied: true });
+  }
   const copied = results.filter((r) => r.copied).map((r) => r.fname);
   if (copied.length) {
     console.log(`[copy-root-assets] Copied to build/: ${copied.join(", ")}`);
@@ -37,6 +44,7 @@ async function copyRootAssets() {
 
 copyRootAssets().catch((err) => {
   console.error("[copy-root-assets] Error:", err);
-  // Do not fail the build due to optional copies
-  process.exit(0);
+  // Optional files are skipped above; this only fires when _headers or
+  // _redirects is missing, which would deploy the site without them.
+  process.exit(1);
 });

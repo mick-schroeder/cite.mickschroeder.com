@@ -101,6 +101,7 @@
     "@babel/eslint-parser": "^7.28.4",
     "@babel/preset-env": "^7.28.3",
     "@babel/preset-react": "^7.27.1",
+    "@babel/preset-typescript": "^7.29.16",
     "@eslint/js": "^9.35.0",
     "@formatjs/cli": "^6.7.2",
     "@rollup/plugin-alias": "^5.1.1",

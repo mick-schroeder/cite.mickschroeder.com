@@ -43,9 +43,7 @@ The data remains until you delete it or clear your browser cache. Some browsers 
 
 <h3 id="privacy">Is my data private?</h3>
 
-Yes. Your bibliography is stored on your own computer and isn’t shared with others by default.
-
-When you run a search, the request is sent to our server to fetch results. We temporarily log IP, browser version, and query terms only to maintain the service and protect against abuse. These logs are short-term and not used for profiling or advertising.
+Your bibliography is stored in your browser. When you look up a citation, what you entered is sent to our server to find it. See the [Privacy Policy](https://www.mickschroeder.com/privacy-policy/).
 
 ---
 

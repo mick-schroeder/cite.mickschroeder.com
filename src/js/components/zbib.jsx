@@ -224,7 +224,7 @@ const ZBib = (props) => {
             )}
           </div>
         </div>
-        <Footer {...pick(props, ["isReadOnly"])} />
+        <Footer />
       </div>
       {/*
 					!props.isReadOnly && (

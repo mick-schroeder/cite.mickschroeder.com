@@ -18,6 +18,8 @@ const presets = [
           : undefined,
     },
   ],
+  // For the .ts/.tsx footer files in src/js/components/site/
+  "@babel/preset-typescript",
 ];
 
 const plugins = [
