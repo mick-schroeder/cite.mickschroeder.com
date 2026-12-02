@@ -5,4 +5,11 @@
   "compatibility_date": "2026-12-01",
   "assets": { "directory": "./build" },
   "routes": [{ "pattern": "cite.mickschroeder.com", "custom_domain": true }],
+  "observability": {
+    "logs": {
+      "enabled": true,
+      "invocation_logs": true,
+      "persist": true,
+    },
+  },
 }
