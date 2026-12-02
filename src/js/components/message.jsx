@@ -9,7 +9,6 @@ import {
   AlertOctagon,
 } from "lucide-react";
 import { Button as ShadcnButton } from "./ui/button";
-import { Alert, AlertTitle, AlertDescription } from "./ui/alert";
 
 const Message = ({
   action,
@@ -64,84 +63,73 @@ const Message = ({
     onDismiss(id);
   }, [id, onDismiss]);
 
-  return (
-    <div className="flex justify-center items-center w-full">
-      <Alert
-        aria-live="polite"
-        aria-labelledby={htmlID}
-        role="status"
-        className="max-w-xl w-full"
-        variant={
-          category === "warning" || category === "error"
-            ? "destructive"
-            : "default"
-        }
-      >
-        {/* Dismiss */}
-        <ShadcnButton
-          title="Dismiss"
-          variant="ghost"
-          size="icon"
-          className="absolute right-2 top-1 text-muted-foreground hover:text-foreground"
-          onClick={handleDismiss}
-          aria-label="Dismiss message"
-        >
-          <X className="h-5 w-5" aria-hidden="true" />
-        </ShadcnButton>
+  const Icon = {
+    info: Info,
+    success: CheckCircle2,
+    warning: AlertTriangle,
+    error: AlertOctagon,
+  }[category];
+  const tone = {
+    info: "border-border bg-card text-foreground [&_svg.msg-icon]:text-primary",
+    success:
+      "border-primary/30 bg-primary/5 text-foreground [&_svg.msg-icon]:text-primary",
+    warning:
+      "border-amber-500/40 bg-amber-500/10 text-foreground [&_svg.msg-icon]:text-amber-600 dark:[&_svg.msg-icon]:text-amber-400",
+    error:
+      "border-destructive/40 bg-destructive/10 text-foreground [&_svg.msg-icon]:text-destructive",
+  }[category];
+  const categoryLabel = {
+    info: "Information",
+    success: "Success",
+    warning: "Warning",
+    error: "Error",
+  }[category];
 
-        {
-          {
-            info: <Info className="h-10 w-10 shrink-0" aria-hidden="true" />,
-            success: (
-              <CheckCircle2 className="h-10 w-10 shrink-0" aria-hidden="true" />
-            ),
-            warning: (
-              <AlertTriangle
-                className="h-10 w-10 shrink-0"
-                aria-hidden="true"
-              />
-            ),
-            error: (
-              <AlertOctagon className="h-10 w-10 shrink-0" aria-hidden="true" />
-            ),
-          }[category]
-        }
-        <AlertTitle className="text-md">
-          {
-            {
-              info: "Information",
-              success: "Success",
-              warning: "Warning",
-              error: "Error",
-            }[category]
-          }
-        </AlertTitle>
-        <AlertDescription id={htmlID} className="text-md flex items-center ">
-          <div> {message}</div>
-          <div>
-            {action &&
-              (href ? (
-                <ShadcnButton
-                  asChild
-                  size="sm"
-                  variant="outline"
-                  className="ml-4 shrink-0 self-start sm:self-center"
-                >
-                  <a href={href}>{action}</a>
-                </ShadcnButton>
-              ) : (
-                <ShadcnButton
-                  variant="outline"
-                  size="sm"
-                  onClick={handleAction}
-                  className="ml-4 shrink-0 self-start sm:self-center"
-                >
-                  {action}
-                </ShadcnButton>
-              ))}
-          </div>
-        </AlertDescription>
-      </Alert>
+  return (
+    <div
+      className={cx(
+        "message flex items-center gap-3 rounded-lg border px-3 py-2 text-sm",
+        tone,
+      )}
+      aria-live="polite"
+      aria-labelledby={htmlID}
+      role={category === "error" ? "alert" : "status"}
+    >
+      <Icon className="msg-icon size-4 shrink-0" aria-hidden="true" />
+      <span className="sr-only">{categoryLabel}: </span>
+      <div id={htmlID} className="min-w-0 flex-1">
+        {message}
+      </div>
+      {action &&
+        (href ? (
+          <ShadcnButton
+            asChild
+            size="sm"
+            variant="ghost"
+            className="h-7 shrink-0 px-2"
+          >
+            <a href={href}>{action}</a>
+          </ShadcnButton>
+        ) : (
+          <ShadcnButton
+            variant="ghost"
+            size="sm"
+            onClick={handleAction}
+            className="h-7 shrink-0 px-2"
+          >
+            {action}
+          </ShadcnButton>
+        ))}
+      <ShadcnButton
+        title="Dismiss"
+        variant="ghost"
+        size="icon"
+        className="size-7 shrink-0 text-muted-foreground hover:text-foreground"
+        onClick={handleDismiss}
+        aria-label="Dismiss message"
+      >
+        <X className="size-4" aria-hidden="true" />
+      </ShadcnButton>
     </div>
   );
 };

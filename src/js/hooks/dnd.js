@@ -203,8 +203,7 @@ const useDnd = ({
 
             cleanupNodes.clear();
             onCleanup(cleanupEv, draggedItem);
-          } catch (e) {
-            // eslint-disable-line no-unused-vars
+          } catch {
             //
           }
 

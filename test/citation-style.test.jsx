@@ -46,8 +46,10 @@ describe('Editor', () => {
 				});
 			}),
 		);
+		// The app's default (AMA) is numeric; these tests expect MLA
+		localStorage.setItem('schroeder-cite-citation-style', 'modern-language-association');
 		localStorage.setItem(
-			'zotero-bib-items',
+			'schroeder-cite-items',
 			JSON.stringify(localStorage100Items.slice(0, 5)) // improve performance by using a small slice
 		);
 		localStorage.setItem('schroeder-cite-title', 'hello world');
@@ -204,7 +206,7 @@ describe('Editor', () => {
 	});
 
 	test('Items are processed when switching to APA style', async () => {
-		localStorage.setItem('zotero-bib-items', JSON.stringify(localStorageItemsForApa));
+		localStorage.setItem('schroeder-cite-items', JSON.stringify(localStorageItemsForApa));
 		server.use(
 			http.get('https://www.zotero.org/styles/apa', () => {
 				return HttpResponse.text(apaStyle, {

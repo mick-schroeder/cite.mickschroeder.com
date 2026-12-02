@@ -10,7 +10,7 @@ const localeDirPath = join(ROOT, "lang", "tx");
 (async () => {
   try {
     await fs.access(pathToZoteroLocalesDir);
-  } catch (e) {
+  } catch {
     console.log(
       `Could not find Zotero locale directory at ${resolve(pathToZoteroLocalesDir)}`,
     );
@@ -39,7 +39,7 @@ const localeDirPath = join(ROOT, "lang", "tx");
     try {
       await fs.access(pathToZoteroBibJson);
       console.log(`Found ${locale} locale file at ${pathToZoteroBibJson}`);
-    } catch (e) {
+    } catch {
       continue;
     }
     const pathToLocaleJson = join(localeDirPath, `${locale}.json`);

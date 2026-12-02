@@ -1,11 +1,19 @@
 import PropTypes from "prop-types";
-import { PureComponent, memo } from "react";
-import { createRoot, hydrateRoot } from "react-dom/client";
+import { PureComponent, memo, useSyncExternalStore } from "react";
+import { createRoot } from "react-dom/client";
 import { IntlProvider } from "react-intl";
 
 import Container from "./components/container";
 import CrashHandler from "./components/crash-handler";
 import messages from "../../lang/compiled/en-US.json";
+import { getActiveKey, subscribe } from "./bibliographies";
+import { initSync } from "./sync";
+
+// Switching bibliographies remounts the app on the other bibliography's data
+const ActiveBibliography = (props) => {
+  const activeKey = useSyncExternalStore(subscribe, getActiveKey);
+  return <Container key={activeKey} {...props} />;
+};
 
 class ErrorBoundary extends PureComponent {
   constructor(props) {
@@ -34,14 +42,11 @@ const ZoteroBibComponent = memo((props) => (
   <ErrorBoundary>
     <IntlProvider
       defaultLocale="en-US"
-      locale={
-        process.env.NODE_ENV === "production"
-          ? "en-US"
-          : undefined /* in development we always display values of defaultMessage */
-      }
-      messages={messages}
+      locale="en-US"
+      // In development, always show each message's defaultMessage
+      messages={process.env.NODE_ENV === "production" ? messages : undefined}
     >
-      <Container {...props} />
+      <ActiveBibliography {...props} />
     </IntlProvider>
   </ErrorBoundary>
 ));
@@ -49,16 +54,9 @@ const ZoteroBibComponent = memo((props) => (
 ZoteroBibComponent.displayName = "ZoteroBibComponent";
 
 ZoteroBibComponent.init = (domEl, config = {}) => {
-  "hydrateItemsCount" in domEl.dataset
-    ? hydrateRoot(
-        domEl,
-        <ZoteroBibComponent
-          hydrateItemsCount={parseInt(domEl.dataset.hydrateItemsCount)}
-          title={domEl.querySelector(".bibliography-title")?.textContent}
-          config={config}
-        />,
-      )
-    : createRoot(domEl).render(<ZoteroBibComponent config={config} />);
+  // Accounts are optional: signed out (or with no server), this does nothing
+  initSync();
+  createRoot(domEl).render(<ZoteroBibComponent config={config} />);
 };
 
 ZoteroBibComponent.propTypes = {

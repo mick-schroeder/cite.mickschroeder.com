@@ -74,8 +74,10 @@ describe('Citations', () => {
 				});
 			}),
 		);
+		// The app's default (AMA) is numeric; these tests expect MLA
+		localStorage.setItem('schroeder-cite-citation-style', 'modern-language-association');
 		localStorage.setItem(
-			'zotero-bib-items',
+			'schroeder-cite-items',
 			JSON.stringify(localStorage100Items.slice(0, 5)) // improve performance by using a small slice
 		);
 		localStorage.setItem('schroeder-cite-title', 'hello world');
@@ -94,24 +96,24 @@ describe('Citations', () => {
 		copy.mockReturnValue(true);
 		renderWithProviders(<Container />);
 		const user = userEvent.setup();
-		const button = await screen.findByRole('button', { name: 'Copy to Clipboard' });
+		const button = await screen.findByRole('button', { name: 'Copy' });
 		await user.click(button);
-		expect(await screen.findByRole('button', { name: 'Copied!' })).toBeInTheDocument();
-		expect(screen.queryByRole('button', { name: 'Copy to Clipboard' })).not.toBeInTheDocument();
+		expect(await screen.findByRole('button', { name: 'Copied' })).toBeInTheDocument();
+		expect(screen.queryByRole('button', { name: 'Copy' })).not.toBeInTheDocument();
 		expect(copy.mock.calls[0][0]).toEqual(
 			expect.stringContaining('Bose, K. S., and R. H. Sarma. “Delineation of the Intimate Details of the Backbone Conformation of Pyridine Nucleotide Coenzymes in Aqueous Solution.”')
 		);
 		await waitFor(
-			() => expect(screen.queryByRole('button', { name: 'Copied!' })).not.toBeInTheDocument(),
+			() => expect(screen.queryByRole('button', { name: 'Copied' })).not.toBeInTheDocument(),
 			{ timeout: 2000 }
 		);
-		expect(screen.getByRole('button', { name: 'Copy to Clipboard' })).toBeInTheDocument();
+		expect(screen.getByRole('button', { name: 'Copy' })).toBeInTheDocument();
 	});
 
 	test('Supports downloading bibliography as .rtf', async () => {
 		renderWithProviders(<Container />);
 		const user = userEvent.setup();
-		const button = await screen.findByRole('button', { name: 'Export Options' });
+		const button = await screen.findByRole('button', { name: 'Export' });
 		await user.click(button);
 		const menuoption = await screen.findByRole('menuitem', { name: 'Download RTF' });
 		await user.click(menuoption);
@@ -122,14 +124,14 @@ describe('Citations', () => {
 		expect(text.slice(0, 5)).toEqual('{\\rtf');
 		expect(text).toEqual(expect.stringContaining('\\uc0\\u8220{}Delineation of the Intimate Details of the Backbone Conformation of Pyridine Nucleotide Coenzymes in Aqueous Solution.\\uc0\\u8221{}'));
 		await waitFor(
-			() => expect(screen.queryByRole('menu', { name: 'Export Options' })).not.toBeInTheDocument()
+			() => expect(screen.queryByRole('menu')).not.toBeInTheDocument()
 		);
 	});
 
 	test('Supports downloading bibliography as .docx', async () => {
 		renderWithProviders(<Container />);
 		const user = userEvent.setup();
-		const button = await screen.findByRole('button', { name: 'Export Options' });
+		const button = await screen.findByRole('button', { name: 'Export' });
 		await user.click(button);
 		const menuoption = await screen.findByRole('menuitem', { name: 'Download DOCX' });
 		await user.click(menuoption);
@@ -137,14 +139,20 @@ describe('Citations', () => {
 			() => expect(fileSaver.saveAs.mock.calls.length).toBe(1)
 		);
 		const savedBlob = fileSaver.saveAs.mock.calls[0][0];
-		const arrayBuffer = await savedBlob.arrayBuffer();
+		// jsdom's Blob has no arrayBuffer()
+		const arrayBuffer = await new Promise((resolve, reject) => {
+			const reader = new FileReader();
+			reader.onload = () => resolve(reader.result);
+			reader.onerror = reject;
+			reader.readAsArrayBuffer(savedBlob);
+		});
 		const zip = await JSZip.loadAsync(arrayBuffer);
 		const mhtml = await zip.file('word/afchunk.mht').async('string');
 		const decoded = decodeQuotedPrintable(mhtml);
 		expect(decoded).toEqual(expect.stringContaining('<div class="csl-entry"'));
 		expect(decoded).toEqual(expect.stringContaining('Delineation of the Intimate Details of the Backbone Conformation of Pyridine Nucleotide Coenzymes in Aqueous Solution.'));
 		await waitFor(
-			() => expect(screen.queryByRole('menu', { name: 'Export Options' })).not.toBeInTheDocument()
+			() => expect(screen.queryByRole('menu')).not.toBeInTheDocument()
 		);
 	});
 
@@ -152,19 +160,16 @@ describe('Citations', () => {
 		copy.mockReturnValue(true);
 		renderWithProviders(<Container />);
 		const user = userEvent.setup();
-		const button = await screen.findByRole('button', { name: 'Export Options' });
+		const button = await screen.findByRole('button', { name: 'Export' });
 		await user.click(button);
 		const menuoption = await screen.findByRole('menuitem', { name: 'Copy HTML' });
 		await user.click(menuoption);
-		expect(await screen.findByRole('menuitem', { name: 'Copied!' })).toBeInTheDocument();
+		await waitFor(() => expect(copy).toHaveBeenCalled());
 		expect(copy.mock.calls[0][0]).toEqual(
 			expect.stringMatching(new RegExp('<div class="csl-bib-body".*?>\\s*(<div class="csl-entry"\\s*>.*?</div>\\s*){5}\\s*</div>', 'i'))
 		);
 		await waitFor(
-			() => expect(screen.queryByRole('menuitem', { name: 'Copied!' })).not.toBeInTheDocument()
-		);
-		await waitFor(
-			() => expect(screen.queryByRole('menu', { name: 'Export Options' })).not.toBeInTheDocument()
+			() => expect(screen.queryByRole('menu')).not.toBeInTheDocument()
 		);
 	});
 
@@ -183,7 +188,7 @@ describe('Citations', () => {
 		);
 		renderWithProviders(<Container />);
 		const user = userEvent.setup();
-		const button = await screen.findByRole('button', { name: 'Export Options' });
+		const button = await screen.findByRole('button', { name: 'Export' });
 		await user.click(button);
 		const menuoption = await screen.findByRole('menuitem', { name: 'Download RIS' });
 		await user.click(menuoption);
@@ -193,7 +198,7 @@ describe('Citations', () => {
 		const text = await getFileAsText(fileSaver.saveAs.mock.calls[0][0]);
 		expect(text).toEqual('RIS FORMAT');
 		await waitFor(
-			() => expect(screen.queryByRole('menu', { name: 'Export Options' })).not.toBeInTheDocument()
+			() => expect(screen.queryByRole('menu')).not.toBeInTheDocument()
 		);
 	});
 
@@ -212,7 +217,7 @@ describe('Citations', () => {
 		);
 		renderWithProviders(<Container />);
 		const user = userEvent.setup();
-		const button = await screen.findByRole('button', { name: 'Export Options' });
+		const button = await screen.findByRole('button', { name: 'Export' });
 		await user.click(button);
 		const menuoption = await screen.findByRole('menuitem', { name: 'Download BibTeX' });
 		await user.click(menuoption);
@@ -222,18 +227,8 @@ describe('Citations', () => {
 		const text = await getFileAsText(fileSaver.saveAs.mock.calls[0][0]);
 		expect(text).toEqual('BibTeX FORMAT');
 		await waitFor(
-			() => expect(screen.queryByRole('menu', { name: 'Export Options' })).not.toBeInTheDocument()
+			() => expect(screen.queryByRole('menu')).not.toBeInTheDocument()
 		);
-	});
-
-	test('Clicking Save to Zotero displays info dialog', async () => {
-		renderWithProviders(<Container />);
-		const user = userEvent.setup();
-		const button = await screen.findByRole('button', { name: 'Export Options' });
-		await user.click(button);
-		const menuoption = await screen.findByRole('menuitem', { name: 'Save to Zotero' });
-		await user.click(menuoption);
-		expect(await screen.findByRole('dialog', { name: 'Save to Zotero' })).toBeInTheDocument();
 	});
 
 	test('Supports deleting entire bibliography', async () => {
@@ -244,7 +239,7 @@ describe('Citations', () => {
 		);
 		expect(citations).toHaveLength(5);
 		const user = userEvent.setup();
-		const button = await screen.findByRole('button', { name: 'Delete Bibliography' });
+		const button = await screen.findByRole('button', { name: 'Delete bibliography' });
 		await user.click(button);
 		const dialog = await screen.findByRole('dialog', { name: 'Clear Bibliography?' });
 		expect(dialog).toHaveTextContent(/5 entries will be deleted/);
@@ -256,28 +251,5 @@ describe('Citations', () => {
 			() => expect(screen.queryByRole('list', { name: 'Bibliography' })).not.toBeInTheDocument(),
 			{ timeout: 3000 }
 		);
-	});
-
-	test('Supports creating a link to bibliography', async () => {
-		server.use(
-			http.post('http://localhost/store', async ({ request }) => {
-				const reqJSON = await request.json();
-				expect(reqJSON.citationStyle).toEqual('modern-language-association');
-				expect(reqJSON.items).toHaveLength(5);
-
-				return HttpResponse.json({ "key": "d3b2fbdeadff4a00aecd048451a962b9" });
-			}),
-		);
-		copy.mockReturnValue(true);
-		renderWithProviders(<Container />);
-		await screen.findByRole('list', { name: 'Bibliography' }, { timeout: 3000 });
-		const user = userEvent.setup();
-		const section = screen.getByRole('region', { name: "Link to this version" });
-		await user.click(getByRole(section, 'button', { name: 'Create' }));
-		const copyURL = await findByRole(section, 'button', { name: 'Copy URL' });
-		const link = await findByRole(section, 'link', { name: 'View' });
-		await user.click(copyURL);
-		expect(copy).toHaveBeenCalledWith('http://localhost/d3b2fbdeadff4a00aecd048451a962b9');
-		expect(link).toHaveAttribute('href', 'http://localhost/d3b2fbdeadff4a00aecd048451a962b9');
 	});
 });

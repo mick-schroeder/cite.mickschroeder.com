@@ -1,22 +1,10 @@
-import { useCallback, useEffect, useRef, useState, memo } from "react";
+import { Fragment, useCallback, useEffect, useRef, useState, memo } from "react";
 import PropTypes from "prop-types";
 import { useIntl, FormattedMessage } from "react-intl";
 import { Button as ShadcnButton } from "./ui/button";
-import { cn } from "../lib/utils";
-import { Loader2, X, PlusCircle, Search, BookType } from "lucide-react";
+import { Loader2, X, Search } from "lucide-react";
 import Input from "./form/input";
 import { usePrevious } from "web-common/hooks";
-import {
-  Card,
-  CardAction,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "./ui/card";
-import Brand from "./brand";
-import StyleSelector from "./style-selector";
 import { Quote, FilePenLine } from "lucide-react";
 
 const canCancel = typeof AbortController === "function";
@@ -27,9 +15,6 @@ const CiteTools = ({
   onEditorOpen,
   onTranslationCancel,
   onTranslationRequest,
-  citationStyle,
-  citationStyles,
-  onCitationStyleChanged,
 }) => {
   const inputRef = useRef(null);
   const [entry, setEntry] = useState(identifier);
@@ -38,12 +23,26 @@ const CiteTools = ({
   const intl = useIntl();
   const prompt = intl.formatMessage({
     id: "zbib.citePrompt",
-    defaultMessage: 'Enter a URL, PubMed ID (PMID), ISBN, DOI, arXiv ID..."',
+    defaultMessage: "Paste a URL, DOI, PMID, ISBN, arXiv ID, or title",
+  });
+  const sectionLabel = intl.formatMessage({
+    id: "zbib.addCitation",
+    defaultMessage: "Add citation",
   });
 
-  const styleOptions = Array.isArray(citationStyles) ? citationStyles : [];
-  const handleStyleChange = onCitationStyleChanged ?? (() => {});
-  const selectedStyle = citationStyle ?? "";
+  const manualLabel = intl.formatMessage({
+    id: "zbib.manualEntry",
+    defaultMessage: "Manual entry",
+  });
+  const citeHint = intl.formatMessage({
+    id: "zbib.citeHint",
+    defaultMessage:
+      "Press Enter to cite. Paste several identifiers at once to add them all.",
+  });
+  const shortcutHint = intl.formatMessage({
+    id: "zbib.citeShortcut",
+    defaultMessage: "Press / to jump here",
+  });
 
   const handleChange = useCallback((newValue) => {
     setEntry(newValue);
@@ -78,7 +77,7 @@ const CiteTools = ({
 
   useEffect(() => {
     if (
-      typeof (prevIdentifier !== "undefined") &&
+      typeof prevIdentifier !== "undefined" &&
       identifier !== prevIdentifier
     ) {
       setEntry(identifier);
@@ -91,145 +90,100 @@ const CiteTools = ({
     }
   }, [isTranslating, wasTranslating]);
 
-  const actionVariant = isTranslating
-    ? canCancel
-      ? "destructive"
-      : "loading"
-    : "default";
-  const isActionDisabled = isTranslating ? !canCancel : entry.length === 0;
 
-  const handleInputChange = useCallback(
-    (event) => {
-      handleChange(event.target.value);
-    },
-    [handleChange],
-  );
-
-  const handleInputKeyDown = useCallback(
-    (event) => {
-      if (event.key === "Enter") {
-        event.preventDefault();
-        handleCiteOrCancel();
-      } else if (event.key === "Escape" && isTranslating && canCancel) {
-        event.preventDefault();
-        onTranslationCancel();
+  // "/" focuses the cite box from anywhere, like a search field in an app
+  useEffect(() => {
+    const handleKeyDown = (ev) => {
+      if (ev.key !== "/" || ev.metaKey || ev.ctrlKey || ev.altKey) {
+        return;
       }
-    },
-    [canCancel, handleCiteOrCancel, isTranslating, onTranslationCancel],
-  );
+      const target = ev.target;
+      if (
+        target.closest?.("input, textarea, select, [contenteditable=true]") ||
+        document.querySelector("[role=dialog][aria-modal=true]:not([inert])")
+      ) {
+        return;
+      }
+      ev.preventDefault();
+      inputRef.current?.focus();
+    };
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, []);
 
   return (
-    <section id="section-cite" className="section section-cite ">
-      <Card>
-        <CardHeader>
-          <CardTitle>
-            <PlusCircle
-              className="inline h-5 w-5 text-primary mr-2"
-              aria-hidden="true"
-            />
-            <FormattedMessage
-              id="zbib.addCitation"
-              defaultMessage="Add Citation"
-            />
-          </CardTitle>
-          <CardAction>
-            <ShadcnButton
-              variant="outline"
-              size="sm"
-              onClick={onEditorOpen}
-              className="gap-2"
-            >
-              <FilePenLine />
-              <FormattedMessage
-                id="zbib.manualEntry"
-                defaultMessage="Manual Entry"
-              />
-            </ShadcnButton>
-          </CardAction>
-        </CardHeader>
-        <CardContent>
-          <div className="space-y-6">
-            <label className="text-sm font-medium  inline-flex items-center gap-2">
-              <BookType className="size-4 text-primary" aria-hidden="true" />
-              {intl.formatMessage({
-                id: "zbib.selectStyle",
-                defaultMessage: "Select Citation Style",
-              })}
-            </label>
-            <StyleSelector
-              className="min-w-[220px]"
-              citationStyle={selectedStyle}
-              citationStyles={styleOptions}
-              onCitationStyleChanged={onCitationStyleChanged}
-            />
-            <div className="flex w-full flex-col gap-2 text-left">
-              <label className="text-sm font-medium  inline-flex items-center gap-2">
-                <Search className="size-4 text-primary" aria-hidden="true" />
-                {intl.formatMessage({
-                  id: "zbib.enterQuery",
-                  defaultMessage: "Enter Query",
-                })}
-              </label>
-              <div className="relative">
-                <Input
-                  aria-label={prompt}
-                  autoFocus
-                  className="form-control form-control-lg id-input bg-background text-foreground mt-2"
-                  isBusy={isTranslating}
-                  isReadOnly={isTranslating}
-                  onBlur={() => true /* do not commit on blur */}
-                  onChange={handleChange}
-                  onCommit={handleCiteOrCancel}
-                  onPaste={handlePaste}
-                  placeholder={prompt}
-                  ref={inputRef}
-                  tabIndex={0}
-                  type="search"
-                  value={entry}
-                />
-              </div>
-            </div>
-          </div>
-        </CardContent>
-        <CardFooter className="flex justify-center">
-          <ShadcnButton
-            variant={actionVariant}
-            size="lg"
-            className={cn("w-full gap-2 sm:w-auto")}
-            //disabled={isActionDisabled}
-            onClick={handleCiteOrCancel}
-            aria-busy={isTranslating && !canCancel}
+    <section id="section-cite" aria-label={sectionLabel} className="w-full">
+      <div className="flex h-11 items-center gap-1 rounded-lg border bg-muted/50 pl-3 pr-1 transition-colors focus-within:border-primary/50 focus-within:bg-background focus-within:ring-2 focus-within:ring-primary/30">
+        <Search
+          className="size-4 shrink-0 text-muted-foreground"
+          aria-hidden="true"
+        />
+        <div className="min-w-0 flex-1">
+          <Input
+            aria-label={prompt}
+            autoFocus
+            className="id-input h-9 w-full border-0 bg-transparent px-2 text-base shadow-none focus-visible:!outline-none focus-visible:ring-0 dark:bg-transparent md:text-sm"
+            inputGroupClassName="flex items-center gap-2"
+            isReadOnly={isTranslating}
+            onBlur={() => true /* do not commit on blur */}
+            onChange={handleChange}
+            onCommit={handleCiteOrCancel}
+            onPaste={handlePaste}
+            placeholder={prompt}
+            ref={inputRef}
+            tabIndex={0}
+            type="search"
+            value={entry}
+          />
+        </div>
+        {!entry && !isTranslating && (
+          <kbd
+            className="pointer-events-none mr-1 hidden h-5 select-none items-center rounded border bg-background px-1.5 font-mono text-[11px] text-muted-foreground lg:inline-flex"
+            title={shortcutHint}
           >
-            {isTranslating ? (
-              canCancel ? (
-                <span className="inline-flex items-center gap-2">
-                  <X className="size-4" aria-hidden="true" />
-                  <FormattedMessage
-                    id="zbib.general.cancel"
-                    defaultMessage="Cancel"
-                  />
-                </span>
-              ) : (
-                <span className="inline-flex items-center gap-2">
-                  <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-                  <FormattedMessage
-                    id="zbib.general.cite"
-                    defaultMessage="Suggest Citation"
-                  />
-                </span>
-              )
-            ) : (
-              <span className="inline-flex items-center gap-2">
-                <Quote />
+            /
+          </kbd>
+        )}
+        <ShadcnButton
+          variant="ghost"
+          size="icon"
+          className="size-9 shrink-0 text-muted-foreground hover:text-foreground"
+          onClick={onEditorOpen}
+          aria-label={manualLabel}
+          title={manualLabel}
+        >
+          <FilePenLine className="size-4" aria-hidden="true" />
+        </ShadcnButton>
+        <ShadcnButton
+          variant={isTranslating && canCancel ? "outline" : "default"}
+          className="h-9 shrink-0 gap-2 px-4"
+          onClick={handleCiteOrCancel}
+          aria-busy={isTranslating}
+          title={citeHint}
+        >
+          {isTranslating ? (
+            canCancel ? (
+              <Fragment>
+                <X className="size-4" aria-hidden="true" />
                 <FormattedMessage
-                  id="zbib.general.cite"
-                  defaultMessage="Suggest Citation"
+                  id="zbib.general.cancel"
+                  defaultMessage="Cancel"
                 />
-              </span>
-            )}
-          </ShadcnButton>
-        </CardFooter>
-      </Card>
+              </Fragment>
+            ) : (
+              <Fragment>
+                <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+                <FormattedMessage id="zbib.general.cite" defaultMessage="Cite" />
+              </Fragment>
+            )
+          ) : (
+            <Fragment>
+              <Quote className="size-4" aria-hidden="true" />
+              <FormattedMessage id="zbib.general.cite" defaultMessage="Cite" />
+            </Fragment>
+          )}
+        </ShadcnButton>
+      </div>
     </section>
   );
 };
@@ -240,9 +194,6 @@ CiteTools.propTypes = {
   onEditorOpen: PropTypes.func.isRequired,
   onTranslationCancel: PropTypes.func.isRequired,
   onTranslationRequest: PropTypes.func.isRequired,
-  citationStyle: PropTypes.string,
-  citationStyles: PropTypes.array,
-  onCitationStyleChanged: PropTypes.func,
 };
 
 export default memo(CiteTools);

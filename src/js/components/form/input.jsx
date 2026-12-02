@@ -14,6 +14,8 @@ import { usePrevious } from "web-common/hooks";
 import { LoaderCircle } from "lucide-react";
 import { Input as ShadcnInput } from "../ui/input";
 
+import { isComposing } from "../../utils";
+
 const NATIVE_INPUT_PROPS = [
   "autoFocus",
   "form",
@@ -52,6 +54,7 @@ const Input = memo(
       ...rest
     } = props;
     const [value, setValue] = useState(initialValue || "");
+    const committedValue = useRef(initialValue || "");
     const input = useRef(null);
     const prevInitialValue = usePrevious(initialValue);
     const prevValidationError = usePrevious(validationError);
@@ -89,6 +92,15 @@ const Input = memo(
       [onChange],
     );
 
+    const commit = useCallback(
+      (ev) => {
+        const isChanged = value !== committedValue.current;
+        committedValue.current = value;
+        onCommit(value, isChanged, ev);
+      },
+      [onCommit, value],
+    );
+
     const handleBlur = useCallback(
       (ev) => {
         if (ev.relatedTarget && ev.relatedTarget?.dataset?.suggestion) {
@@ -99,13 +111,13 @@ const Input = memo(
         }
         const shouldCancel = onBlur(ev);
         if (shouldCancel) {
-          onCancel(value !== initialValue, ev);
+          onCancel(value !== committedValue.current, ev);
           input.current.blur();
         } else {
-          onCommit(value, value !== initialValue, ev);
+          commit(ev);
         }
       },
-      [initialValue, onBlur, onCancel, onCommit, value],
+      [commit, onBlur, onCancel, value],
     );
 
     const handleFocus = useCallback(
@@ -118,25 +130,39 @@ const Input = memo(
       [onFocus, selectOnFocus],
     );
 
+    // While there are uncommitted changes, Escape and Enter only revert or commit them and stop
+    // propagation, so that a container (e.g. a modal) acts on the key only once the field is clean
     const handleKeyDown = useCallback(
       (ev) => {
-        switch (ev.key) {
+        const isDirty = value !== committedValue.current;
+        switch (isComposing(ev) ? null : ev.key) {
           case "Escape":
-            onCancel(ev, value !== initialValue, ev);
-            input.current.blur();
+            hasBeenCancelled.current = true;
+            if (isDirty) {
+              setValue(committedValue.current);
+              onCancel(true, ev);
+              ev.stopPropagation();
+            } else {
+              onCancel(false, ev);
+              input.current.blur();
+            }
             break;
           case "Enter":
-            onCommit(value, value !== initialValue, ev);
+            if (isDirty && !ev.metaKey && !ev.ctrlKey) {
+              ev.stopPropagation();
+            }
+            commit(ev);
             break;
         }
         onKeyDown(ev);
       },
-      [initialValue, onCancel, onCommit, onKeyDown, value],
+      [commit, onCancel, onKeyDown, value],
     );
 
     useEffect(() => {
       if (initialValue !== prevInitialValue) {
         setValue(initialValue);
+        committedValue.current = initialValue;
       }
     }, [initialValue, prevInitialValue]);
 

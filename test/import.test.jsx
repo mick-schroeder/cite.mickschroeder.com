@@ -79,8 +79,10 @@ describe('Import', () => {
 			}),
 		);
 
+		// The app's default (AMA) is numeric; these tests expect MLA
+		localStorage.setItem('schroeder-cite-citation-style', 'modern-language-association');
 		localStorage.setItem(
-			'zotero-bib-items',
+			'schroeder-cite-items',
 			JSON.stringify(localStorage100Items.slice(0, 5)) // improve performance by using a small slice
 		);
 		localStorage.setItem('schroeder-cite-title', 'hello world');
@@ -181,7 +183,7 @@ describe('Import', () => {
 		expect(queryByText(newItemSection, /1\./)).not.toBeInTheDocument();
 		const bibliography = screen.getByRole("list", { name: "Bibliography" });
 		expect(getAllByRole(bibliography, 'listitem')).toHaveLength(6);
-		expect(localStorage.getItem('schroeder-cite-citation-style')).toBeNull(); // unchanged
+		expect(localStorage.getItem('schroeder-cite-citation-style')).toBe('modern-language-association'); // unchanged
 	});
 
 	test('Recognizes current and incoming citation styles are the same when adding via /import endpoint', async () => {
@@ -227,7 +229,7 @@ describe('Import', () => {
 	});
 
 	test('Confirmation is not required if bibliography is empty', async () => {
-		localStorage.removeItem('zotero-bib-items');
+		localStorage.removeItem('schroeder-cite-items');
 		window.jsdom.reconfigure({ url: 'http://localhost/import?q=1234&style=nature' });
 		renderWithProviders(<Container />);
 		await waitFor(() => expect(getByText(screen.getByRole('region', { name: 'New item…' }), /1\./)).toBeInTheDocument(), { timeout: 3000 });

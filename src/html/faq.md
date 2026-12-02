@@ -5,8 +5,8 @@
 <nav>
   <ul>
   	<li><a href="#general">General</a></li>
-  	<li><a href="#usage">Getting Started</a></li>
-  	<li><a href="#troubleshooting">Fixing Problems</a></li>
+  	<li><a href="#getting-started">Getting Started</a></li>
+  	<li><a href="#fixing-problems">Fixing Problems</a></li>
   </ul>
 </nav>
 
@@ -37,13 +37,15 @@ Your bibliography is kept locally in your browser’s storage. That means if you
 
 If you use private/incognito mode, the data is cleared as soon as you close the window. Some browsers or cleaning tools may also wipe this storage.
 
+If you sign in with Apple or Google, your bibliographies are also saved to your account and kept in sync on every device where you sign in. Signing in is optional, and you can delete your account, along with everything saved to it, at any time.
+
 ### How long does it stay there?
 
-The data remains until you delete it or clear your browser cache. Some browsers (e.g., Safari/iOS) automatically clear local storage for inactive sites after a set period, so keep that in mind if you need long-term persistence.
+The data remains until you delete it or clear your browser cache. Some browsers (e.g., Safari/iOS) automatically clear local storage for inactive sites after a set period. If you need long-term persistence, sign in: bibliographies saved to your account stay there until you delete them.
 
 <h3 id="privacy">Is my data private?</h3>
 
-Your bibliography is stored in your browser. When you look up a citation, what you entered is sent to our server to find it. See the [Privacy Policy](https://www.mickschroeder.com/privacy-policy/).
+Your bibliography is stored in your browser, and in your account if you sign in. When you look up a citation, what you entered is sent to our server to find it. See the [Privacy Policy](https://www.mickschroeder.com/privacy-policy/).
 
 ---
 

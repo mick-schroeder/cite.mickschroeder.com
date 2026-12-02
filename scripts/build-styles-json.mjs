@@ -17,10 +17,9 @@ const styles = [
   "modern-language-association",
   "apa",
   "harvard-cite-them-right",
-  "national-library-of-medicine",
+  "nlm-citation-sequence",
   "chicago-notes-bibliography",
   "turabian-notes-bibliography",
-  "vancouver",
 ];
 const defaultStyle = "american-medical-association";
 
@@ -65,7 +64,12 @@ const defaultStyle = "american-medical-association";
         title: styleMeta.title,
       };
     })
-    .filter(Boolean);
+    .filter(Boolean)
+    // Two old names can lead to the same style
+    .filter(
+      (style, index, all) =>
+        all.findIndex((other) => other.name === style.name) === index,
+    );
   const citationStylesCount = stylesMeta.length;
   const output = {
     coreCitationStyles,

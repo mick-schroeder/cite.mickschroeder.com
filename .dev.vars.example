@@ -1,0 +1,9 @@
+# Copy to .dev.vars for `npx wrangler dev`. Never commit .dev.vars.
+BETTER_AUTH_SECRET=any-long-random-string
+BETTER_AUTH_URL=http://localhost:8787
+# A one-click test sign-in, for trying sync locally (Apple sign-in needs HTTPS)
+AUTH_DEV_ANONYMOUS=true
+# Optional: Google sign-in locally (add http://localhost:8787/api/auth/callback/google
+# as an authorized redirect URI on the OAuth client)
+# GOOGLE_CLIENT_ID=
+# GOOGLE_CLIENT_SECRET=
