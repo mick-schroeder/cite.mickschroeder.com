@@ -1,21 +1,17 @@
-import balanced from "balanced-match";
+import { bibKey } from "./bibliographies";
+import { balanced } from "balanced-match";
 import { CiteprocWrapper } from "web-common/cite";
 import ZoteroBib from "./zotero-translation-client";
 import supportedLocales from "../../data/supported-locales.json";
+import primaryDialects from "../../data/primary-dialects.json";
 
-const ensureNoBlankItems = (itemsCSL) =>
-  itemsCSL.map((item) => {
-    if (!("author" in item) && !("title" in item) && !("issued" in item)) {
-      // there is a risk of this item being skipped by citeproc in makeBibliography so we inject
-      // title to make sure it can be edited in bib-web
-      return {
-        ...item,
-        title: "Untitled",
-      };
-    } else {
-      return item;
-    }
-  });
+const safeDecodeURIComponent = (str) => {
+  try {
+    return decodeURIComponent(str);
+  } catch {
+    return str;
+  }
+};
 
 const parseIdentifier = (identifier) => {
   identifier = identifier.trim();
@@ -24,7 +20,7 @@ const parseIdentifier = (identifier) => {
   //
   // translation-server does this more broadly after trying the URL, but for a doi.org URL we
   // might as well just use the DOI rather than trying the page first
-  const matches = decodeURIComponent(identifier).match(
+  const matches = safeDecodeURIComponent(identifier).match(
     /^https?:\/\/doi.org\/(10(?:\.[0-9]{4,})?\/[^\s]*[^\s.,])$/,
   );
   if (matches) {
@@ -43,13 +39,11 @@ const validateUrl = (url) => {
   try {
     url = new URL(url);
     return url.toString();
-  } catch (e) {
-    // eslint-disable-line no-unused-vars
+  } catch {
     try {
       url = new URL(`http://${url}`);
       return url.toString();
-    } catch (e) {
-      // eslint-disable-line no-unused-vars
+    } catch {
       return false;
     }
   }
@@ -62,8 +56,7 @@ const retrieveStylesData = async (url) => {
       throw new Error();
     }
     return await response.json();
-  } catch (_) {
-    // eslint-disable-line no-unused-vars
+  } catch {
     throw new Error("Failed to load styles data");
   }
 };
@@ -99,54 +92,62 @@ const validateItem = (item, itemTypeFields, itemTypeCreatorTypes) => {
   }
 };
 
-// TODO: implement retry
-const fetchFromPermalink = async (url) => {
-  const response = await fetch(url);
-  if (!response.ok) {
-    throw new Error(
-      `Unexpected response from the server: ${response.status}: ${response.statusText}`,
-    );
-  }
-  return await response.json();
+// Extra lines that have a dedicated field for these item types in the schema
+// Only a small subset is supported, see #326
+const extraFieldsByItemType = {
+  book: { "original-date": "originalDate" },
+  bookSection: { "original-date": "originalDate" },
+  webpage: { publisher: "publisher" },
 };
 
-// TODO: implement retry
-const saveToPermalink = async (url, data) => {
-  const response = await fetch(url, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify(data),
+// "Original Date", "originalDate" and "original_date" all become "original-date"
+const normaliseExtraKey = (key) =>
+  key
+    .trim()
+    .replace(/([a-z])([A-Z])/g, "$1-$2")
+    .toLowerCase()
+    .replace(/[\s_]/g, "-");
+
+// Moves the first non-empty line for each field out of Extra, unless the field already has a value
+const migrateExtraFields = (item) => {
+  const extraFields = extraFieldsByItemType[item?.itemType];
+  if (!extraFields || typeof item.extra !== "string") {
+    return item;
+  }
+
+  const migrated = {};
+  const remainingLines = item.extra.split("\n").filter((line) => {
+    const [, key, value = ""] = line.match(/^([a-z][a-z _-]*):(.*)$/i) ?? [];
+    const field = key && extraFields[normaliseExtraKey(key)];
+    if (!field || item[field] || field in migrated || !value.trim()) {
+      return true;
+    }
+    migrated[field] = value.trim();
+    return false;
   });
 
-  if (!response.ok) {
-    throw new Error(
-      `Unexpected response from the server: ${response.status}: ${response.statusText}`,
-    );
+  if (Object.keys(migrated).length === 0) {
+    return item;
   }
-  let { key } = await response.json();
-  if (!key) {
-    throw new Error("Error: Response did not contain a key");
-  }
-  return key;
+  return { ...item, ...migrated, extra: remainingLines.join("\n") };
 };
 
+// For a dependent style, `xml` is the parent's, so its own locale must come as `localeOverride`
 const getOneTimeBibliographyOrFallback = async (
   itemsCSL,
-  citationStyleXml,
-  styleHasBibliography,
-  useLegacy,
+  { xml, styleHasBibliography, localeOverride = null },
   opts = {},
 ) => {
   var bibliographyItems,
     bibliographyMeta = null;
 
-  const citeproc = await CiteprocWrapper.new(citationStyleXml, {
+  const citeproc = await CiteprocWrapper.new(xml, {
     format: "html",
     formatOptions: { linkAnchors: false },
+    localeOverride,
+    primaryDialects,
     supportedLocales,
-    useCiteprocJS: useLegacy,
+    useCiteprocJS: true,
     ...opts,
   });
   citeproc.includeUncited("All");
@@ -268,7 +269,7 @@ const processSentenceCaseAPAItems = (items, baseMappings) => {
     "shortTitle",
   ];
   const itemsMetaData =
-    JSON.parse(localStorage.getItem("schroeder-cite-items-metadata")) || {};
+    JSON.parse(localStorage.getItem(bibKey("items-metadata"))) || {};
   items.forEach((item) => {
     Object.keys(item).forEach((k) => {
       if (typeof item[k] === "string" && whitelist.includes(k)) {
@@ -397,19 +398,8 @@ const isDuplicate = (newItem, items = []) => {
 const isLikeZoteroItem = (item) =>
   item && typeof item === "object" && "itemType" in item;
 
-const mergeFetchOptions = (init, globalOpts, localOpts) => {
-  const headers = {
-    ...(init.headers || {}),
-    ...(globalOpts.init?.headers || {}),
-    ...(localOpts.init?.headers || {}),
-  };
-  return {
-    ...init,
-    ...(globalOpts.init || {}),
-    ...(localOpts.init || {}),
-    headers,
-  };
-};
+// Safari reports the Enter that confirms an IME composition with isComposing false but keyCode 229
+const isComposing = (ev) => !!ev.nativeEvent?.isComposing || ev.keyCode === 229;
 
 const fetchSchema = async (apiAuthorityPart) =>
   (await fetch(`https://${apiAuthorityPart}/schema`)).json();
@@ -463,25 +453,23 @@ const getMetaFromSchema = (schema, locale) => {
 export {
   calcOffset,
   dedupMultipleChoiceItems,
-  ensureNoBlankItems,
   enumerateObjects,
-  fetchFromPermalink,
   fetchSchema,
   getExpandedCitationStyles,
   getItemsCSL,
   getMetaFromSchema,
   getOneTimeBibliographyOrFallback,
+  isComposing,
   isDuplicate,
   isLikeUrl,
   isLikeZoteroItem,
-  mergeFetchOptions,
+  migrateExtraFields,
   parseIdentifier,
   processMultipleChoiceItems,
   processSentenceCaseAPAField,
   processSentenceCaseAPAItems,
   retrieveStylesData,
   reverseMap,
-  saveToPermalink,
   splice,
   validateItem,
   validateUrl,

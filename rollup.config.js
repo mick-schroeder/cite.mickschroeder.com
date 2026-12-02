@@ -13,13 +13,29 @@ import alias from "@rollup/plugin-alias";
 import virtual from "@rollup/plugin-virtual";
 import typescript from "@rollup/plugin-typescript";
 import { visualizer } from "rollup-plugin-visualizer";
+import { createRequire } from "module";
+
+const require = createRequire(import.meta.url);
+const { addAnchors, renderFaqMarkdown } = require("./scripts/faq-html.cjs");
+
+// `import faq from "…/faq.md"` gives the FAQ as HTML, rendered the same way as
+// the standalone /faq page
+const markdownHtml = () => ({
+  name: "markdown-html",
+  transform(code, id) {
+    if (!id.endsWith(".md")) {
+      return null;
+    }
+    const html = addAnchors(renderFaqMarkdown(code), { isDocument: false });
+    return { code: `export default ${JSON.stringify(html)};`, map: null };
+  },
+});
 
 const isProduction = process.env.NODE_ENV?.startsWith("prod");
 
 const config = {
   input: "./src/js/main.js",
   external: [
-    "/static/js/citeproc-rs/citeproc_rs_wasm.js",
     "cross-fetch/polyfill",
     "jsdom", // zotero-utilities/utilities.js:619 includes jsdom which is then
     // treeshaken because we replace Zotero.isNode to false. To avoid
@@ -52,6 +68,7 @@ const config = {
     defaultHandler(warning);
   },
   plugins: [
+    markdownHtml(),
     webWorkerLoader({
       targetPlatform: "browser",
       skipPlugins: [

@@ -16,7 +16,7 @@ import PropTypes from "prop-types";
 import { ScrollArea } from "./ui/scroll-area";
 
 import { hideFields, noEditFields } from "../constants/item";
-import { reverseMap } from "../utils";
+import { isComposing, reverseMap } from "../utils";
 import ItemBox from "./itembox";
 import Modal from "./modal";
 
@@ -38,7 +38,7 @@ const getFieldsAndItems = (
   const titleField =
     (item.itemType in baseMappings && baseMappings[item.itemType]["title"]) ||
     "title";
-  let fields = [
+  const fields = [
     { field: "itemType", localized: "Item Type" },
     itemTypeFields.find((itf) => itf.field === titleField),
     { field: "creators", localized: "Creators" },
@@ -48,45 +48,15 @@ const getFieldsAndItems = (
     .concat([
       itemTypeFields.find((itf) => itf.field === "abstractNote"),
       itemTypeFields.find((itf) => itf.field === "extra"),
-    ]);
-
-  // Add Original Date field to book and bookSection #188
-  if (["book", "bookSection"].includes(item.itemType)) {
-    let dateIndex = fields.findIndex((f) => f.field === "date");
-    fields.splice(dateIndex + 1, 0, {
-      field: "original-date",
-      localized: "Original Date",
-    });
-    let matches =
-      "extra" in item && item.extra.match(/^original-date:\s*(.*?)$/);
-    if (matches) {
-      item["original-date"] = matches[1];
-      item.extra = item.extra.replace(/^original-date:\s*.*?$/, "");
-    }
-  }
-
-  // Add Publisher to webpage
-  if (["webpage"].includes(item.itemType)) {
-    let beforeIndex = fields.findIndex((f) => f.field === "websiteType");
-    fields.splice(beforeIndex + 1, 0, {
-      field: "publisher",
-      localized: "Publisher",
-    });
-    let matches = "extra" in item && item.extra.match(/^publisher:\s*(.*?)$/i);
-    if (matches) {
-      item["publisher"] = matches[1];
-      item.extra = item.extra.replace(/^publisher:\s*.*?$/, "");
-    }
-  }
-
-  fields = fields.map((f) => ({
-    options: f.field === "itemType" ? itemTypeOptions : null,
-    key: f.field,
-    label: f.localized,
-    readonly: noEditFields.includes(f.field),
-    processing: false,
-    value: f.field in item ? item[f.field] : null,
-  }));
+    ])
+    .map((f) => ({
+      options: f.field === "itemType" ? itemTypeOptions : null,
+      key: f.field,
+      label: f.localized,
+      readonly: noEditFields.includes(f.field),
+      processing: false,
+      value: f.field in item ? item[f.field] : null,
+    }));
 
   return { item, fields };
 };
@@ -182,46 +152,6 @@ const Editor = (props) => {
 
   const handleItemUpdate = useCallback(
     async (fieldKey, newValue) => {
-      // Add Original Date field to book and bookSection #188
-      if (fieldKey === "original-date") {
-        let extra = editor.item?.extra ?? "";
-        let matches = extra.match(/^original-date:\s*(.*?)$/);
-        if (matches) {
-          extra = extra.replace(
-            /^original-date:\s*(.*?)$/,
-            `original-date: ${newValue}`,
-          );
-        } else {
-          if (extra.length > 0) {
-            extra += `\noriginal-date: ${newValue}`;
-          } else {
-            extra = `original-date: ${newValue}`;
-          }
-        }
-        fieldKey = "extra";
-        newValue = extra;
-      }
-
-      // Add Publisher to webpage
-      if (fieldKey === "publisher" && editor.item.itemType === "webpage") {
-        let extra = editor.item?.extra ?? "";
-        let matches = extra.match(/^publisher:\s*(.*?)$/);
-        if (matches) {
-          extra = extra.replace(
-            /^publisher:\s*(.*?)$/,
-            `publisher: ${newValue}`,
-          );
-        } else {
-          if (extra.length > 0) {
-            extra += `\npublisher: ${newValue}`;
-          } else {
-            extra = `publisher: ${newValue}`;
-          }
-        }
-        fieldKey = "extra";
-        newValue = extra;
-      }
-
       if (
         fieldKey === "accessDate" ||
         fieldKey === "date" ||
@@ -285,6 +215,29 @@ const Editor = (props) => {
     onEditorClose(hasCreatedItem.current);
   }, [onEditorClose]);
 
+  // Fields stop propagation of an Enter that commits a change, so this only sees Enter pressed in
+  // a field without uncommitted changes, or Cmd/Ctrl+Enter, which commits and closes in one go.
+  const handleKeyDown = useCallback(
+    (ev) => {
+      if (
+        ev.key !== "Enter" ||
+        ev.repeat ||
+        ev.defaultPrevented ||
+        isComposing(ev)
+      ) {
+        return;
+      }
+      const isCommitAndClose = ev.metaKey || ev.ctrlKey;
+      if (
+        ev.target.tagName === "INPUT" ||
+        (isCommitAndClose && ev.target.tagName === "TEXTAREA")
+      ) {
+        handleClose();
+      }
+    },
+    [handleClose],
+  );
+
   useEffect(() => {
     if (activeDialog === "EDITOR") {
       setTimeout(() => {
@@ -310,7 +263,7 @@ const Editor = (props) => {
       className={cx("editor-container modal modal-lg")}
       onRequestClose={handleClose}
     >
-      <div className="modal-content" tabIndex={-1}>
+      <div className="modal-content" tabIndex={-1} onKeyDown={handleKeyDown}>
         <div className="modal-body">
           <ScrollArea className="mt-3 w-full h-[50vh] sm:h-[60vh] md:h-[60vh] rounded-md border">
             <div className={cx("editor", className)}>

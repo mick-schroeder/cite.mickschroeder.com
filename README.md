@@ -46,7 +46,38 @@ workflow on every push to `master`. Response headers are in [`src/_headers`](src
 GitHub needs the `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` secrets and the
 `TRANSLATION_SERVER_URL` variable (the translation server on AWS Lambda, the
 `TranslationServer` stack). To try the build locally on Cloudflare's runtime:
-`npm run build && npx wrangler dev`.
+`npm run build && npm run dev:worker`.
+
+The deploy token needs **Workers Scripts: Edit** and **D1: Edit** (the first
+deploy creates the D1 database).
+
+## Accounts and sync
+
+Bibliographies are kept in the browser (localStorage) and the app works fully signed
+out. Signing in, with Apple or Google, backs them up to the account and syncs them
+between devices. [Better Auth](https://better-auth.com/docs/guides/cloudflare) keeps
+users and sessions in the D1 database (`DB`); each bibliography is one row there,
+saved whole with a version number. When two devices change the same bibliography,
+the newest save wins ([`src/js/sync.js`](src/js/sync.js),
+[`worker/sync.js`](worker/sync.js)). The Worker creates and updates its tables itself.
+
+Sign-in is off until its secrets are set (`npx wrangler secret put NAME`):
+
+| Secret | What it is |
+| --- | --- |
+| `BETTER_AUTH_SECRET` | Signs sessions. Any long random string (`openssl rand -hex 32`) |
+| `BETTER_AUTH_URL` | `https://cite.mickschroeder.com` |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Google Cloud console → APIs & Services → Credentials → OAuth client ID (Web application). Authorized redirect URI: `https://cite.mickschroeder.com/api/auth/callback/google` |
+| `APPLE_CLIENT_ID` | Apple Developer → Identifiers → a **Services ID** (e.g. `com.mickschroeder.cite.signin`) with Sign in with Apple on, domain `cite.mickschroeder.com`, return URL `https://cite.mickschroeder.com/api/auth/callback/apple` |
+| `APPLE_TEAM_ID` | Your Team ID (top right of the developer portal) |
+| `APPLE_KEY_ID`, `APPLE_PRIVATE_KEY` | Apple Developer → Keys → a key with Sign in with Apple. The private key is the whole `.p8` file: `npx wrangler secret put APPLE_PRIVATE_KEY < AuthKey_XXXX.p8` |
+
+Each provider appears in the sign-in dialog once its secrets are set. The Worker makes
+Apple's client secret (a signed JWT) itself, so nothing expires every six months.
+
+To try sync locally, copy `.dev.vars.example` to `.dev.vars` (git ignored) and run
+`npm run build && npm run dev:worker`; `AUTH_DEV_ANONYMOUS=true` adds a test sign-in
+button, because Apple only signs in over HTTPS on a registered domain.
 
 ## Configuration
 
@@ -57,9 +88,6 @@ The easiest way is to copy `config/default.json` to `config/local.json` and plac
 ## Configuration options
 
 The following configuration options are accepted:
-
-**storeURL**
-Specifies url for the _bib-server_ api where bibliographies are stored.
 
 **stylesURL**
 Specifies url for the _styles-repo_ website. When left empty, default will be used which is https://www.zotero.org/styles-files/styles.json
@@ -82,9 +110,6 @@ Where to proxy translation requests, defaults to http://localhost:1969. By defau
 
 **PORT**
 On which port should the dev server listen, defaults to 8000.
-
-**NO_HYDRATE**
-When accessing a remote bibliography, Mick Schroeder's Citation Generator can hydrate from pre-rendered HTML to avoid a spinner while loading. For development purposes, a hard-coded bibliography is stored in `hydrate.hbs` and is used to serve any request that includes a remote bibliography ID. To disable this behavior, set `NO_HYDRATE` to `1`, which will serve `index.hbs` instead, meaning the bibliography is always rendered client-side with a spinner.
 
 ## Attribution
 

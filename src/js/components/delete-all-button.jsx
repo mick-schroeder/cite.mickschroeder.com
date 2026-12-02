@@ -10,6 +10,10 @@ const DeleteAllButton = (props) => {
   const { bibliographyCount, onDeleteCitations } = props;
   const [isConfirmingDeleteAll, setIsConfirmingDeleteAll] = useState(false);
   const intl = useIntl();
+  const deleteLabel = intl.formatMessage({
+    id: "zbib.bibliography.deleteAll",
+    defaultMessage: "Delete bibliography",
+  });
 
   const handleDeleteAll = useCallback(() => {
     setIsConfirmingDeleteAll(true);
@@ -28,16 +32,15 @@ const DeleteAllButton = (props) => {
     <Fragment>
       <ShadcnButton
         key="delete-all-button"
-        variant="destructive"
-        size="lg"
-        className="delete-all flex items-center gap-2"
+        variant="ghost"
+        size="icon"
+        className="delete-all size-8 text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
         onClick={handleDeleteAll}
+        disabled={bibliographyCount === 0}
+        aria-label={deleteLabel}
+        title={deleteLabel}
       >
         <Trash2 className="size-4" aria-hidden="true" />
-        <FormattedMessage
-          id="zbib.bibliography.deleteAll"
-          defaultMessage="Delete Bibliography"
-        />
       </ShadcnButton>
       <Confirmation
         key="delete-all-confirmation"

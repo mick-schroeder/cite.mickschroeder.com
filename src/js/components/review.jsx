@@ -11,14 +11,13 @@ import {
 import PropTypes from "prop-types";
 import { Button as ShadcnButton } from "./ui/button";
 import { formatBib, formatFallback } from "web-common/cite";
-import { FormattedMessage } from "react-intl";
+import { FormattedMessage, useIntl } from "react-intl";
 import { useFocusManager } from "web-common/hooks";
 import copy from "copy-to-clipboard";
 import { minimizeCitationMarkup } from "../utils/minimizeCitationMarkup";
 import {
-  Quote,
   FileText,
-  CircleX,
+  X,
   Trash,
   SquarePen,
   Copy,
@@ -27,16 +26,6 @@ import {
   BookOpenCheck,
 } from "lucide-react";
 import { buildCitationFilename, buildUnpaywallUrl } from "../filename";
-import {
-  Card,
-  CardAction,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "./ui/card";
-import { Spinner } from "./ui/spinner";
 
 const Review = ({
   isTranslating,
@@ -48,6 +37,15 @@ const Review = ({
 }) => {
   const { bibliographyItems, bibliographyMeta } = itemUnderReview || {};
   const id = useId();
+  const intl = useIntl();
+  const closeLabel = intl.formatMessage({
+    id: "zbib.general.close",
+    defaultMessage: "Close",
+  });
+  const toolbarLabel = intl.formatMessage({
+    id: "zbib.review.actions",
+    defaultMessage: "Citation actions",
+  });
   const html = itemUnderReview
     ? styleHasBibliography
       ? formatBib(bibliographyItems, bibliographyMeta)
@@ -243,195 +241,162 @@ const Review = ({
   );
 
   return (
-    <section aria-labelledby={id} className="pb-10">
+    <section
+      aria-labelledby={id}
+      aria-busy={isTranslating}
+      className="rounded-xl border bg-card shadow-sm"
+    >
+      <div className="flex items-center gap-2 border-b px-4 py-2.5">
+        <BookOpenCheck className="size-4 text-primary" aria-hidden="true" />
+        <h2 id={id} className="text-sm font-semibold">
+          {isTranslating ? (
+            <FormattedMessage
+              id="zbib.review.lookingUp"
+              defaultMessage="Looking it up…"
+            />
+          ) : (
+            <FormattedMessage id="zbib.review.title" defaultMessage="Result" />
+          )}
+        </h2>
+        {!isTranslating && (
+          <ShadcnButton
+            variant="ghost"
+            size="icon"
+            className="ml-auto size-7 text-muted-foreground hover:text-foreground"
+            onClick={handleReviewDismiss}
+            aria-label={closeLabel}
+            title={closeLabel}
+          >
+            <X className="size-4" aria-hidden="true" />
+          </ShadcnButton>
+        )}
+      </div>
       {isTranslating ? (
-        <Card>
-          <CardHeader className="flex items-center gap-2">
-            <CardTitle className="flex items-center gap-2">
-              <FormattedMessage
-                id="zbib.review.newItem"
-                defaultMessage="New item…"
-              />
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="flex justify-center items-center gap-2">
-            <Spinner />
-          </CardContent>
-        </Card>
+        <div className="space-y-3 p-4" aria-hidden="true">
+          <div className="h-4 w-11/12 animate-pulse rounded bg-muted" />
+          <div className="h-4 w-9/12 animate-pulse rounded bg-muted" />
+          <div className="h-4 w-10/12 animate-pulse rounded bg-muted" />
+          <div className="mt-4 h-9 w-36 animate-pulse rounded-md bg-muted" />
+        </div>
       ) : (
         <Fragment>
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <BookOpenCheck
-                  className="inline h-5 w-5 text-primary mr-2"
+          <div className="space-y-4 p-4">
+            <div
+              className="review-citation text-[0.95rem] leading-relaxed"
+              dangerouslySetInnerHTML={{ __html: html }}
+            />
+            {filename && (
+              <div className="flex items-start gap-2 rounded-md bg-muted/60 px-3 py-2 text-sm">
+                <FileText
+                  className="mt-0.5 size-4 shrink-0 text-muted-foreground"
                   aria-hidden="true"
                 />
+                <span className="min-w-0 flex-1 break-words font-mono text-xs leading-5">
+                  {filename}
+                </span>
+              </div>
+            )}
+          </div>
+          <div
+            className="flex flex-wrap items-center gap-2 border-t px-4 py-3"
+            role="toolbar"
+            aria-label={toolbarLabel}
+            tabIndex={0}
+            ref={toolbarRef}
+            onKeyDown={handleKeyDown}
+            onFocus={receiveFocus}
+            onBlur={receiveBlur}
+          >
+            <ShadcnButton
+              tabIndex={-2}
+              type="button"
+              onClick={handleReviewCopyCitation}
+              aria-live="polite"
+              className="gap-2"
+            >
+              {isCopied ? (
+                <Check className="size-4" aria-hidden="true" />
+              ) : (
+                <Copy className="size-4" aria-hidden="true" />
+              )}
+              {isCopied ? (
                 <FormattedMessage
-                  id="zbib.review.title"
-                  defaultMessage="Review Citation"
+                  id="zbib.review.copiedCitation"
+                  defaultMessage="Copied"
                 />
-              </CardTitle>
-              <CardDescription>
-                <h2 className="sr-only" id={id}>
-                  <FormattedMessage
-                    id="zbib.review.newItem"
-                    defaultMessage="New item…"
-                  />
-                </h2>
-              </CardDescription>
-              <CardAction>
-                {" "}
-                <ShadcnButton
-                  tabIndex={-2}
-                  className=""
-                  onClick={handleReviewDismiss}
-                  variant="outline"
-                >
-                  <CircleX className="size-4" aria-hidden="true" />
-                  <FormattedMessage
-                    id="zbib.general.close"
-                    defaultMessage="Close"
-                  />
-                </ShadcnButton>
-              </CardAction>
-            </CardHeader>
-            <CardContent>
-              <h3 className="my-2 text-muted-foreground font-bold flex items-center gap-4">
-                <Quote className="size-4" aria-hidden="true" />
+              ) : (
                 <FormattedMessage
-                  id="zbib.review.citation"
-                  defaultMessage="Citation"
+                  id="zbib.review.copyCitation"
+                  defaultMessage="Copy citation"
                 />
-              </h3>
-              <div
-                className="bg-background p-6 rounded-lg border shadow-sm text-sm"
-                dangerouslySetInnerHTML={{ __html: html }}
-              />
-              <h3 className="my-2 text-muted-foreground font-bold flex items-center gap-4">
+              )}
+            </ShadcnButton>
+            <ShadcnButton
+              tabIndex={-2}
+              type="button"
+              variant="outline"
+              onClick={handleReviewCopyFilenameCitation}
+              aria-live="polite"
+              className="gap-2"
+            >
+              {isCopiedFilename ? (
+                <Check className="size-4" aria-hidden="true" />
+              ) : (
                 <FileText className="size-4" aria-hidden="true" />
+              )}
+              {isCopiedFilename ? (
                 <FormattedMessage
-                  id="zbib.review.filename"
-                  defaultMessage="Filename"
+                  id="zbib.review.copiedFilename"
+                  defaultMessage="Copied"
                 />
-              </h3>
-              <div className="bg-background p-6 rounded-lg border shadow-sm text-sm break-words">
-                {filename}
-              </div>
-            </CardContent>
-            <CardFooter>
-              <div
-                className="w-full"
-                role="toolbar"
-                tabIndex={0}
-                ref={toolbarRef}
-                onKeyDown={handleKeyDown}
-                onFocus={receiveFocus}
-                onBlur={receiveBlur}
+              ) : (
+                <FormattedMessage
+                  id="zbib.review.copyFilename"
+                  defaultMessage="Copy filename"
+                />
+              )}
+            </ShadcnButton>
+            {unpaywallUrl && (
+              <ShadcnButton
+                tabIndex={-2}
+                type="button"
+                variant="outline"
+                onClick={handleOpenUnpaywall}
+                className="gap-2"
               >
-                <div className="flex w-full flex-col items-center gap-4">
-                  {/* Row 1: Copy actions */}
-                  <div className="flex w-full flex-wrap justify-center gap-2">
-                    <ShadcnButton
-                      tabIndex={-2}
-                      type="button"
-                      variant="outline"
-                      onClick={handleReviewCopyCitation}
-                      aria-live="polite"
-                      className="flex items-center gap-2 w-full sm:w-auto"
-                    >
-                      {isCopied ? (
-                        <>
-                          <Check className="size-4" aria-hidden="true" />
-                          <FormattedMessage
-                            id="zbib.review.copiedCitation"
-                            defaultMessage="Citation Copied"
-                          />
-                        </>
-                      ) : (
-                        <>
-                          <Copy className="size-4" aria-hidden="true" />
-                          <FormattedMessage
-                            id="zbib.review.copyCitation"
-                            defaultMessage="Copy Citation"
-                          />
-                        </>
-                      )}
-                    </ShadcnButton>
-
-                    <ShadcnButton
-                      tabIndex={-2}
-                      type="button"
-                      variant="outline"
-                      onClick={handleReviewCopyFilenameCitation}
-                      aria-live="polite"
-                      className="flex items-center gap-2 w-full sm:w-auto"
-                    >
-                      {isCopiedFilename ? (
-                        <>
-                          <Check className="size-4" aria-hidden="true" />
-                          <FormattedMessage
-                            id="zbib.review.copiedFilename"
-                            defaultMessage="Filename Copied"
-                          />
-                        </>
-                      ) : (
-                        <>
-                          <Copy className="size-4" aria-hidden="true" />
-                          <FormattedMessage
-                            id="zbib.review.copyFilename"
-                            defaultMessage="Copy Filename"
-                          />
-                        </>
-                      )}
-                    </ShadcnButton>
-
-                    <ShadcnButton
-                      tabIndex={-2}
-                      type="button"
-                      variant="outline"
-                      onClick={handleOpenUnpaywall}
-                      disabled={!unpaywallUrl}
-                      className="flex items-center gap-2 w-full sm:w-auto"
-                    >
-                      <ExternalLink className="size-4" aria-hidden="true" />
-                      <FormattedMessage
-                        id="zbib.review.unpaywallPdf"
-                        defaultMessage="Unpaywall PDF"
-                      />
-                    </ShadcnButton>
-                  </div>
-
-                  {/* Row 2: Edit/Delete */}
-                  <div className="flex w-full flex-wrap justify-center gap-2">
-                    <ShadcnButton
-                      tabIndex={-2}
-                      onClick={handleReviewDelete}
-                      variant="destructive"
-                      className="w-full sm:w-auto"
-                    >
-                      <Trash className="size-4" aria-hidden="true" />
-                      <FormattedMessage
-                        id="zbib.general.delete"
-                        defaultMessage="Delete"
-                      />
-                    </ShadcnButton>
-                    <ShadcnButton
-                      tabIndex={-2}
-                      onClick={handleReviewEdit}
-                      className="w-full sm:w-auto"
-                    >
-                      <SquarePen className="size-4" aria-hidden="true" />
-                      <FormattedMessage
-                        id="zbib.general.edit"
-                        defaultMessage="Edit"
-                      />
-                    </ShadcnButton>
-                  </div>
-                </div>
-              </div>
-            </CardFooter>
-          </Card>
+                <ExternalLink className="size-4" aria-hidden="true" />
+                <FormattedMessage
+                  id="zbib.review.unpaywallPdf"
+                  defaultMessage="Find PDF"
+                />
+              </ShadcnButton>
+            )}
+            <div className="ml-auto flex gap-1">
+              <ShadcnButton
+                tabIndex={-2}
+                variant="ghost"
+                size="sm"
+                onClick={handleReviewEdit}
+                className="gap-1.5 text-muted-foreground hover:text-foreground"
+              >
+                <SquarePen className="size-4" aria-hidden="true" />
+                <FormattedMessage id="zbib.general.edit" defaultMessage="Edit" />
+              </ShadcnButton>
+              <ShadcnButton
+                tabIndex={-2}
+                variant="ghost"
+                size="sm"
+                onClick={handleReviewDelete}
+                className="gap-1.5 text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+              >
+                <Trash className="size-4" aria-hidden="true" />
+                <FormattedMessage
+                  id="zbib.review.remove"
+                  defaultMessage="Remove"
+                />
+              </ShadcnButton>
+            </div>
+          </div>
         </Fragment>
       )}
     </section>

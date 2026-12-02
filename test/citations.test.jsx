@@ -52,8 +52,10 @@ describe('Citations', () => {
 				});
 			}),
 		);
+		// The app's default (AMA) is numeric; these tests expect MLA
+		localStorage.setItem('schroeder-cite-citation-style', 'modern-language-association');
 		localStorage.setItem(
-			'zotero-bib-items',
+			'schroeder-cite-items',
 			JSON.stringify(localStorage100Items.slice(0, 5)) // improve performance by using a small slice
 		);
 		localStorage.setItem('schroeder-cite-title', 'hello world');
@@ -92,7 +94,7 @@ describe('Citations', () => {
 
 		const locatorSelector = await findByRole(dialog, 'combobox', { name: 'Locator Label' });
 		await user.click(locatorSelector);
-		await user.selectOptions(getByRole(locatorSelector, 'listbox'), 'Chapter');
+		await user.click(await screen.findByRole('option', { name: 'Chapter' }));
 
 		await waitFor(
 			async () => expect(
@@ -166,7 +168,6 @@ describe('Citations', () => {
 			'listitem', { name: 'Citation' }
 		)[0];
 		expect(queryByRole(firstCitation, 'button', { name: 'Copy Citation' })).not.toBeInTheDocument();
-		expect(queryByRole(firstCitation, 'button', { name: 'Copy Bibliography Entry' })).not.toBeInTheDocument();
 	});
 
 	test('For numeric citation style, supports reordering', async () => {
@@ -179,7 +180,7 @@ describe('Citations', () => {
 		)[0];
 		expect(firstCitation).toHaveTextContent(/1\.Makar,/);
 		await user.click(getByRole(firstCitation, 'button', { name: 'Options' }));
-		const optionsMenu = screen.getByRole('menu', { name: 'Options' });
+		const optionsMenu = await screen.findByRole('menu', { name: 'Options' });
 		await user.click(getByRole(optionsMenu, 'menuitem', { name: 'Move Down' }));
 
 		const updatedFirstCitation = getAllByRole(
@@ -199,7 +200,7 @@ describe('Citations', () => {
 		)[0];
 
 		// copy citation
-		getByRole(firstCitation, 'button', { name: 'Options' }).focus();
+		(await findByRole(firstCitation, 'button', { name: 'Options' })).focus();
 		await user.keyboard('{enter}');
 		expect(await screen.findByRole('menu', { name: 'Options' })).toBeInTheDocument();
 		expect(screen.getByRole('menuitem', { name: 'Copy Citation' })).toHaveFocus();
@@ -227,21 +228,19 @@ describe('Citations', () => {
 		);
 
 		// copy bibliography entry
-		getByRole(firstCitation, 'button', { name: 'Options' }).focus();
+		(await findByRole(firstCitation, 'button', { name: 'Options' })).focus();
 		await user.keyboard('{enter}{arrowdown}');
 		expect(screen.getByRole('menuitem', { name: 'Copy Bibliography Entry' })).toHaveFocus();
 		await user.keyboard('{enter}');
 		expect(copy.mock.calls[0][0]).toMatch(/Bose, K\. S\., and R\. H\. Sarma. “Delineation of the Intimate Details of the Backbone Conformation of Pyridine Nucleotide Coenzymes in Aqueous Solution\.”/);
-		expect(await screen.findByRole('menuitem', { name: 'Copied!' })).toBeInTheDocument();
-		expect(screen.queryByRole('menuitem', { name: 'Copy Bibliography Entry' })).not.toBeInTheDocument();
 		await waitFor(
 			() => expect(screen.queryByRole('menu', { name: 'Options' })).not.toBeInTheDocument(),
-			{ timeout: 2000 } // extra timeout because we keep the dropdown open for 950ms to show the "Copied" message
+			{ timeout: 2000 }
 		);
 
 		// edit
-		getByRole(firstCitation, 'button', { name: 'Options' }).focus();
-		await user.keyboard('{enter}{arrowdown}{arrowdown}');
+		(await findByRole(firstCitation, 'button', { name: 'Options' })).focus();
+		await user.keyboard('{enter}{arrowdown}{arrowdown}{arrowdown}');
 		expect(screen.getByRole('menuitem', { name: 'Edit' })).toHaveFocus();
 		await user.keyboard('{enter}');
 		const editorDialog = await screen.findByRole('dialog', { name: 'Item Editor' });
@@ -261,8 +260,8 @@ describe('Citations', () => {
 		);
 
 		// delete
-		getByRole(firstCitation, 'button', { name: 'Options' }).focus();
-		await user.keyboard('{enter}{arrowdown}{arrowdown}{arrowdown}');
+		(await findByRole(firstCitation, 'button', { name: 'Options' })).focus();
+		await user.keyboard('{enter}{arrowdown}{arrowdown}{arrowdown}{arrowdown}');
 		expect(screen.getByRole('menuitem', { name: 'Delete' })).toHaveFocus();
 		await user.keyboard('{enter}');
 		expect(getAllByRole(

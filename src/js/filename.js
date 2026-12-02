@@ -30,6 +30,7 @@ const filenamifySegment = (val, maxLen = 240) => {
   // Replace path separators with dashes
   value = value.replace(/[\\/]+/g, "-");
   // Remove invalid characters for Windows/macOS
+  // eslint-disable-next-line no-control-regex -- control chars are invalid in filenames
   value = value.replace(/[<>:"/\\|?*\u0000-\u001F]/g, "");
   // Normalize whitespace
   value = value.replace(/\s+/g, " ").trim();

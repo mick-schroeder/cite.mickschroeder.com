@@ -1,5 +1,5 @@
 import cx from "classnames";
-import deepEqual from "deep-equal";
+import deepEqual from "fast-deep-equal";
 import PropTypes from "prop-types";
 import {
   Fragment,
@@ -9,6 +9,7 @@ import {
   useMemo,
   useRef,
   useState,
+  createRef,
 } from "react";
 import CSSTransition from "react-transition-group/cjs/CSSTransition";
 import { omit } from "web-common/utils";
@@ -228,12 +229,12 @@ const Creators = (props) => {
         (c) => c[Symbol.for("isVirtual")],
       );
       if (virtualEntryIndex > -1) {
-        fields.current[virtualEntryIndex].focus();
+        fields.current[virtualEntryIndex].current.focus();
       }
     }
 
     if (focusOnNext.current !== null) {
-      fields.current[focusOnNext.current].focus();
+      fields.current[focusOnNext.current].current.focus();
       focusOnNext.current = null;
     }
   }, [creators, prevCreators]);
@@ -257,43 +258,47 @@ const Creators = (props) => {
         "ring-2 ring-ring": isDragging,
       })}
     >
-      {creators.map((creator, index) => (
-        <CSSTransition
-          key={creator.id}
-          classNames="color"
-          in={animateThisRender.includes(index)}
-          enter={false}
-          timeout={600}
-        >
-          <CreatorField
-            className={cx({
-              "touch-separated": hasVirtual && index === creators.length - 1,
-            })}
-            creator={creator}
-            creatorsCount={creators.length}
-            creatorTypes={creatorTypes}
-            index={index}
-            isCreateAllowed={!hasVirtual}
-            isDeleteAllowed={!hasVirtual || creators.length > 1}
-            isForm={isForm}
-            isReadOnly={isReadOnly}
-            isSingle={creators.length === 1}
-            isVirtual={creator[Symbol.for("isVirtual")] || false}
-            name={name}
-            onChange={handleValueChanged}
-            onCreatorAdd={handleCreatorAdd}
-            onCreatorRemove={handleCreatorRemove}
-            onCreatorTypeSwitch={handleCreatorTypeSwitch}
-            onDragStatusChange={handleDragStatusChange}
-            onAddMany={handleAddMany}
-            onReorder={handleReorder}
-            onReorderCancel={handleReorderCancel}
-            onReorderCommit={handleReorderCommit}
-            ref={(ref) => (fields.current[index] = ref)}
-            shouldPreOpenModal={openOnThisRender === index}
-          />
-        </CSSTransition>
-      ))}
+      {creators.map((creator, index) => {
+        let creatorFieldRef = createRef(null);
+        fields.current[index] = creatorFieldRef;
+        return (
+          <CSSTransition
+            key={creator.id}
+            classNames="color"
+            in={animateThisRender.includes(index)}
+            timeout={600}
+            nodeRef={creatorFieldRef}
+          >
+            <CreatorField
+              className={cx({
+                "touch-separated": hasVirtual && index === creators.length - 1,
+              })}
+              creator={creator}
+              creatorsCount={creators.length}
+              creatorTypes={creatorTypes}
+              index={index}
+              isCreateAllowed={!hasVirtual}
+              isDeleteAllowed={!hasVirtual || creators.length > 1}
+              isForm={isForm}
+              isReadOnly={isReadOnly}
+              isSingle={creators.length === 1}
+              isVirtual={creator[Symbol.for("isVirtual")] || false}
+              name={name}
+              onChange={handleValueChanged}
+              onCreatorAdd={handleCreatorAdd}
+              onCreatorRemove={handleCreatorRemove}
+              onCreatorTypeSwitch={handleCreatorTypeSwitch}
+              onDragStatusChange={handleDragStatusChange}
+              onAddMany={handleAddMany}
+              onReorder={handleReorder}
+              onReorderCancel={handleReorderCancel}
+              onReorderCommit={handleReorderCommit}
+              ref={creatorFieldRef}
+              shouldPreOpenModal={openOnThisRender === index}
+            />
+          </CSSTransition>
+        );
+      })}
     </ol>
   );
 };

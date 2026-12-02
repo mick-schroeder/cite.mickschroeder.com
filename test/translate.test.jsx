@@ -50,8 +50,10 @@ describe('Translate', () => {
 				});
 			}),
 		);
+		// The app's default (AMA) is numeric; these tests expect MLA
+		localStorage.setItem('schroeder-cite-citation-style', 'modern-language-association');
 		localStorage.setItem(
-			'zotero-bib-items',
+			'schroeder-cite-items',
 			JSON.stringify(localStorage100Items.slice(0, 5)) // improve performance by using a small slice
 		);
 		localStorage.setItem('schroeder-cite-title', 'hello world');

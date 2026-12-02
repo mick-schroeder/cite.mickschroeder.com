@@ -29,7 +29,7 @@ import {
   Check,
   Trash2,
   Grip,
-  MoreVertical,
+  MoreHorizontal,
   Pencil,
   ArrowUp,
   ArrowDown,
@@ -269,12 +269,28 @@ const BibliographyItem = memo((props) => {
   const copyText = isNoteStyle
     ? intl.formatMessage({
         id: "zbib.citation.copyNote",
-        defaultMessage: "Copy Note",
+        defaultMessage: "Copy note",
       })
     : intl.formatMessage({
-        id: "zbib.citation.copyCitation",
-        defaultMessage: "Copy Citation",
+        id: "zbib.citation.copyInText",
+        defaultMessage: "Copy in-text citation",
       });
+  const copyEntryLabel = intl.formatMessage({
+    id: "zbib.citation.copyEntry",
+    defaultMessage: "Copy entry",
+  });
+  const copiedLabel = intl.formatMessage({
+    id: "zbib.citation.copied",
+    defaultMessage: "Copied",
+  });
+  const editHint = intl.formatMessage({
+    id: "zbib.citation.clickToEdit",
+    defaultMessage: "Click to edit",
+  });
+  const moreLabel = intl.formatMessage({
+    id: "zbib.citation.moreActions",
+    defaultMessage: "More actions",
+  });
 
   return (
     <li
@@ -282,7 +298,7 @@ const BibliographyItem = memo((props) => {
       key={rawItem.key}
       data-dnd-candidate
       data-key={rawItem.key}
-      className={cx("citation-container min-h-[72px]", { error: isError })}
+      className={cx("citation-container group", { error: isError })}
       onClick={onSelectCitation}
       tabIndex={-2}
       onKeyDown={handleKeyDown}
@@ -295,91 +311,47 @@ const BibliographyItem = memo((props) => {
       onBlur={receiveBlur}
     >
       <div
-        className="citation border-t py-3 pl-6 pr-3 md:pr-1 flex items-start md:items-center gap-3"
+        className="citation flex items-start gap-2 border-t px-3 py-3 transition-colors hover:bg-muted/60 group-focus-visible:bg-muted/60 sm:px-4"
         ref={containerRef}
       >
         {allowReorder && (
           <div
-            className="w-4 shrink-0"
+            className="entry-grip mt-1 w-4 shrink-0 cursor-grab text-muted-foreground"
             onMouseDown={onDrag}
             onTouchStart={onDrag}
           >
-            <Grip className="h-4 w-4 text-primary" />
+            <Grip className="h-4 w-4" aria-hidden="true" />
           </div>
         )}
         <div
           data-container-key={rawItem.key}
-          className="csl-entry-container flex-1 min-w-0"
+          title={editHint}
+          className="csl-entry-container min-w-0 flex-1 cursor-pointer text-[0.95rem] leading-relaxed"
           dangerouslySetInnerHTML={{ __html: formattedItem }}
         />
-        <div className="hidden md:grid md:grid-cols-2 md:gap-1">
-          {!isNumericStyle && (
-            <>
-              <ShadcnButton
-                variant="outline"
-                size="icon"
-                title={copyText}
-                className="btn-copy"
-                onClick={handleCopyCitationClick}
-                tabIndex={-3}
-              >
-                <Quote className="h-4 w-4 text-muted-foreground" />
-              </ShadcnButton>
-            </>
-          )}
+        <div className="entry-actions flex shrink-0 items-center gap-0.5">
           <ShadcnButton
-            variant="destructive"
+            variant="ghost"
             size="icon"
-            title={intl.formatMessage({
-              id: "zbib.citation.deleteEntry",
-              defaultMessage: "Delete Entry",
-            })}
-            onClick={onDeleteCitation}
-            tabIndex={-3}
-          >
-            <Trash2 className="h-4 w-4" />
-          </ShadcnButton>
-
-          <ShadcnButton
-            variant="outline"
-            size="icon"
-            title={intl.formatMessage({
-              id: "zbib.citation.copyBibliographyEntry",
-              defaultMessage: "Copy Bibliography Entry",
-            })}
+            title={copyEntryLabel}
+            aria-label={copyEntryLabel}
             disabled={copySingleState.citationKey === rawItem.key}
-            className={cx("btn-copy", { success: isCopied })}
+            className={cx(
+              "btn-copy size-8 text-muted-foreground hover:text-foreground disabled:opacity-100",
+              { "text-primary hover:text-primary": isCopied },
+            )}
             onClick={handleCopySingleClick}
             tabIndex={-3}
           >
             {isCopied ? (
-              <Check className="h-4 w-4 text-muted-foreground" />
+              <Check className="size-4" aria-hidden="true" />
             ) : (
-              <Copy className="h-4 w-4 text-muted-foreground" />
+              <Copy className="size-4" aria-hidden="true" />
             )}
           </ShadcnButton>
-          <ShadcnButton
-            variant="outline"
-            size="icon"
-            title={intl.formatMessage({
-              id: "zbib.citation.copyBibliographyEntryFilename",
-              defaultMessage: "Copy Bibliography Entry Filename",
-            })}
-            className={cx("btn-copy", { success: isCopiedFilename })}
-            onClick={handleCopyFilenameSingleClick}
-            tabIndex={-3}
-          >
-            {isCopiedFilename ? (
-              <Check className="h-4 w-4 text-muted-foreground" />
-            ) : (
-              <FileText className="h-4 w-4 text-muted-foreground" />
-            )}
-          </ShadcnButton>
-        </div>
-        <div className=" ml-auto">
           <DropdownMenu
             open={isDropdownOpen}
-            onOpenChange={(open) =>
+            onOpenChange={() =>
               onToggleDropdown({
                 currentTarget: {
                   closest: () => ({ dataset: { key: rawItem.key } }),
@@ -392,129 +364,96 @@ const BibliographyItem = memo((props) => {
               <ShadcnButton
                 variant="ghost"
                 size="icon"
-                className="btn-icon dropdown-toggle"
-                title="Options"
+                className="btn-icon dropdown-toggle size-8 text-muted-foreground hover:text-foreground data-[state=open]:bg-muted data-[state=open]:text-foreground"
+                title={moreLabel}
+                aria-label={moreLabel}
                 tabIndex={-3}
               >
-                <MoreVertical className="h-4 w-4 text-primary" />
+                <MoreHorizontal className="size-4" aria-hidden="true" />
               </ShadcnButton>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" aria-label="Options">
-              {!isNumericStyle && (
-                <Fragment>
-                  <DropdownMenuItem
-                    onClick={handleCopyCitationClick}
-                    className="btn"
-                  >
-                    <Quote className="mr-2 h-4 w-4" />
-                    {copyText}
-                  </DropdownMenuItem>
-                  <DropdownMenuItem
-                    onClick={handleCopySingleClick}
-                    className={cx("btn clipboard-trigger", {
-                      success: isCopied,
-                    })}
-                  >
-                    <Copy className="mr-2 h-4 w-4" />
-                    <span
-                      className={cx("inline-feedback", { active: isCopied })}
-                    >
-                      <span className="default-text" aria-hidden={isCopied}>
-                        <FormattedMessage
-                          id="zbib.citation.copyBibliographyEntry"
-                          defaultMessage="Copy Bibliography Entry"
-                        />
-                      </span>
-                    </span>
-                  </DropdownMenuItem>
-                  <DropdownMenuItem
-                    onClick={handleCopyFilenameSingleClick}
-                    className={cx("btn clipboard-trigger", {
-                      success: isCopiedFilename,
-                    })}
-                  >
-                    <FileText className="mr-2 h-4 w-4" />
-                    <span
-                      className={cx("inline-feedback", {
-                        active: isCopiedFilename,
-                      })}
-                    >
-                      <span
-                        className="default-text"
-                        aria-hidden={isCopiedFilename}
-                      >
-                        <FormattedMessage
-                          id="zbib.citation.copyBibliographyEntryFilename"
-                          defaultMessage="Copy Bibliography Entry Filename"
-                        />
-                      </span>
-                    </span>
-                  </DropdownMenuItem>
-                  <DropdownMenuItem
-                    onClick={handleOpenUnpaywall}
-                    className="btn"
-                    disabled={!unpaywallUrl}
-                  >
-                    <ExternalLink className="mr-2 h-4 w-4" />
-                    <FormattedMessage
-                      id="zbib.general.unpaywallPdf"
-                      defaultMessage="Unpaywall PDF"
-                    />
-                  </DropdownMenuItem>
-                </Fragment>
-              )}
-              <DropdownMenuItem
-                onClick={handleEditCitationClick}
-                className="btn"
-              >
-                <Pencil className="mr-2 h-4 w-4" />
-                <FormattedMessage
-                  id="zbib.general.edit"
-                  defaultMessage="Edit"
-                />
+            <DropdownMenuContent align="end" className="w-56" aria-label={moreLabel}>
+              <DropdownMenuItem onClick={handleCopySingleClick}>
+                {isCopied ? (
+                  <Check className="mr-2 size-4 text-primary" aria-hidden="true" />
+                ) : (
+                  <Copy className="mr-2 size-4" aria-hidden="true" />
+                )}
+                {isCopied ? copiedLabel : copyEntryLabel}
               </DropdownMenuItem>
+              {!isNumericStyle && (
+                <DropdownMenuItem onClick={handleCopyCitationClick}>
+                  <Quote className="mr-2 size-4" aria-hidden="true" />
+                  {copyText}
+                </DropdownMenuItem>
+              )}
+              <DropdownMenuItem onClick={handleCopyFilenameSingleClick}>
+                {isCopiedFilename ? (
+                  <Check className="mr-2 size-4 text-primary" aria-hidden="true" />
+                ) : (
+                  <FileText className="mr-2 size-4" aria-hidden="true" />
+                )}
+                {isCopiedFilename ? (
+                  copiedLabel
+                ) : (
+                  <FormattedMessage
+                    id="zbib.citation.copyFilename"
+                    defaultMessage="Copy PDF filename"
+                  />
+                )}
+              </DropdownMenuItem>
+              {unpaywallUrl && (
+                <DropdownMenuItem onClick={handleOpenUnpaywall}>
+                  <ExternalLink className="mr-2 size-4" aria-hidden="true" />
+                  <FormattedMessage
+                    id="zbib.citation.findPdf"
+                    defaultMessage="Find PDF"
+                  />
+                </DropdownMenuItem>
+              )}
+              <DropdownMenuSeparator />
+              <DropdownMenuItem onClick={handleEditCitationClick}>
+                <Pencil className="mr-2 size-4" aria-hidden="true" />
+                <FormattedMessage id="zbib.general.edit" defaultMessage="Edit" />
+              </DropdownMenuItem>
+              {allowReorder && !isFirst && (
+                <DropdownMenuItem onClick={handleMoveTop}>
+                  <ChevronsUp className="mr-2 size-4" aria-hidden="true" />
+                  <FormattedMessage
+                    id="zbib.citation.moveToTop"
+                    defaultMessage="Move to top"
+                  />
+                </DropdownMenuItem>
+              )}
+              {allowReorder && !isFirst && (
+                <DropdownMenuItem onClick={handleMoveUp}>
+                  <ArrowUp className="mr-2 size-4" aria-hidden="true" />
+                  <FormattedMessage
+                    id="zbib.citation.moveUp"
+                    defaultMessage="Move up"
+                  />
+                </DropdownMenuItem>
+              )}
+              {allowReorder && !isLast && (
+                <DropdownMenuItem onClick={handleMovedown}>
+                  <ArrowDown className="mr-2 size-4" aria-hidden="true" />
+                  <FormattedMessage
+                    id="zbib.citation.moveDown"
+                    defaultMessage="Move down"
+                  />
+                </DropdownMenuItem>
+              )}
+              <DropdownMenuSeparator />
               <DropdownMenuItem
                 onClick={handleDeleteCitationClick}
-                className="btn"
+                className="text-destructive focus:bg-destructive/10 focus:text-destructive"
               >
-                <Trash2 className="mr-2 h-4 w-4" />
+                <Trash2 className="mr-2 size-4" aria-hidden="true" />
                 <FormattedMessage
                   id="zbib.general.delete"
                   defaultMessage="Delete"
                 />
               </DropdownMenuItem>
-              {allowReorder && (
-                <Fragment>
-                  <DropdownMenuSeparator />
-                  {!isFirst && (
-                    <DropdownMenuItem onClick={handleMoveTop} className="btn">
-                      <ChevronsUp className="mr-2 h-4 w-4" />
-                      <FormattedMessage
-                        id="zbib.citation.moveToTop"
-                        defaultMessage="Move to Top"
-                      />
-                    </DropdownMenuItem>
-                  )}
-                  {!isFirst && (
-                    <DropdownMenuItem onClick={handleMoveUp} className="btn">
-                      <ArrowUp className="mr-2 h-4 w-4" />
-                      <FormattedMessage
-                        id="zbib.citation.moveUp"
-                        defaultMessage="Move Up"
-                      />
-                    </DropdownMenuItem>
-                  )}
-                  {!isLast && (
-                    <DropdownMenuItem onClick={handleMovedown} className="btn">
-                      <ArrowDown className="mr-2 h-4 w-4" />
-                      <FormattedMessage
-                        id="zbib.citation.moveDown"
-                        defaultMessage="Move Down"
-                      />
-                    </DropdownMenuItem>
-                  )}
-                </Fragment>
-              )}
             </DropdownMenuContent>
           </DropdownMenu>
         </div>
@@ -588,8 +527,8 @@ const Bibliography = (props) => {
           ) {
             return;
           }
-        } catch (_) {
-          // selection.anchorNode.parentNode might fail in which case we open the editor
+        } catch {
+          // selection.anchorNode.parentNode might fail, in which case we open the editor
         }
       }
       if (!isReadOnly && itemId && isTriggerEvent(ev)) {
@@ -676,13 +615,14 @@ const Bibliography = (props) => {
             className="bibliography read-only"
             dangerouslySetInnerHTML={{ __html: bibliographyRendered }}
           />
-          {bibliography.items.map((renderedItem) => (
+          {/* read-only entry ids can be out of line with the entries, so embed every item */}
+          {[...bibliography.lookup.values()].map((item) => (
             <script
               suppressHydrationWarning={true}
-              key={renderedItem.id}
+              key={item.key}
               type="application/vnd.zotero.data+json"
             >
-              {JSON.stringify(bibliography.lookup[renderedItem.id])}
+              {JSON.stringify(item)}
             </script>
           ))}
         </Fragment>
@@ -718,7 +658,7 @@ const Bibliography = (props) => {
               onSelectCitation={handleSelectCitation}
               onToggleDropdown={handleToggleDropdown}
               onDelayedCloseDropdown={handleDelayedCloseDropdown}
-              rawItem={bibliography.lookup[renderedItem.id]}
+              rawItem={bibliography.lookup.get(renderedItem.id)}
               allowReorder={
                 (!styleHasBibliography || !isSortedStyle) &&
                 bibliography.items.length > 1

@@ -15,7 +15,7 @@ const localePath = join(ROOT, "lang", "tx", "en-US.json");
 
 try {
   await fs.access(localePath);
-} catch (e) {
+} catch {
   console.log(
     `Could not find locale file at ${resolve(localePath)}. Run build:extract-messages first.`,
   );
@@ -25,7 +25,7 @@ try {
 (async () => {
   try {
     await fs.access(pathToZoteroLocalesDir);
-  } catch (e) {
+  } catch {
     console.log(
       `Could not find Zotero locale directory at ${resolve(pathToZoteroLocalesDir)}`,
     );

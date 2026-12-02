@@ -12,3 +12,8 @@ config/local*.json
 .nyc_output
 src/static/js/citeproc.js
 .wrangler/
+
+# Local Worker secrets (wrangler dev)
+.dev.vars
+.dev.vars.*
+!.dev.vars.example

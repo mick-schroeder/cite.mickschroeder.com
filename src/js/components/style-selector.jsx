@@ -44,9 +44,13 @@ const StyleSelector = ({
   };
 
   return (
-    <div className={cx("style-selector", className)}>
+    <div className={cx("style-selector min-w-0", className)}>
       <Select value={citationStyle} onValueChange={handleChange} className="">
-        <SelectTrigger aria-label={ariaLabel} className="w-full bg-background">
+        <SelectTrigger
+          aria-label={ariaLabel}
+          title={selected?.title}
+          className="w-full min-w-0 bg-background"
+        >
           <SelectValue placeholder={selected ? selected.title : ariaLabel} />
         </SelectTrigger>
         <SelectContent>

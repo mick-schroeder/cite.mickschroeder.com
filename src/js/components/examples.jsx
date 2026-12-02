@@ -1,5 +1,8 @@
-import { memo } from "react";
+import cx from "classnames";
+import { memo, useCallback } from "react";
+import PropTypes from "prop-types";
 import { FormattedMessage } from "react-intl";
+import { Button as ShadcnButton } from "./ui/button";
 import {
   Globe,
   Microscope,
@@ -42,7 +45,7 @@ const Examples = () => (
         </CardDescription>{" "}
       </CardHeader>
 
-      <CardContent className="grid gap-6 sm:grid-cols-2">
+      <CardContent className="grid gap-6 @xl:grid-cols-2">
         {/* Website URLs */}
         <div className="flex items-start gap-3">
           <span className="rounded-md bg-background p-1.5">
@@ -272,5 +275,71 @@ const Examples = () => (
     </Card>
   </section>
 );
+
+const chipExamples = [
+  { label: "PMID", value: "30280635", Icon: Microscope },
+  { label: "DOI", value: "10.1126/science.169.3946.635", Icon: Hash },
+  { label: "ISBN", value: "0323040683", Icon: Book },
+  {
+    label: "URL",
+    value: "https://www.nejm.org/doi/full/10.1056/NEJMoa1403108",
+    Icon: Globe,
+  },
+];
+
+// Compact "try an example" chips shown where the result appears, before the first lookup.
+const ExampleChipsComponent = ({ className, onTranslationRequest }) => {
+  const handleClick = useCallback(
+    (ev) => onTranslationRequest(ev.currentTarget.dataset.value),
+    [onTranslationRequest],
+  );
+
+  return (
+    <section
+      aria-labelledby="example-chips-title"
+      className={cx("rounded-xl border border-dashed p-4 text-left", className)}
+    >
+      <h2
+        id="example-chips-title"
+        className="flex items-center gap-2 text-sm font-semibold"
+      >
+        <Lightbulb className="size-4 text-primary" aria-hidden="true" />
+        <FormattedMessage id="zbib.examples.try" defaultMessage="Try an example" />
+      </h2>
+      <p className="mt-1 text-sm text-muted-foreground">
+        <FormattedMessage
+          id="zbib.examples.tryLead"
+          defaultMessage="Each lookup gives you a formatted citation, a tidy PDF filename, and an open-access link when one exists."
+        />
+      </p>
+      <div className="mt-3 flex flex-wrap gap-2">
+        {chipExamples.map(({ label, value, Icon }) => (
+          <ShadcnButton
+            key={value}
+            variant="outline"
+            size="sm"
+            className="h-8 max-w-full gap-1.5 rounded-full"
+            data-value={value}
+            onClick={handleClick}
+            title={value}
+          >
+            <Icon className="size-3.5 text-primary" aria-hidden="true" />
+            <span className="font-medium">{label}</span>
+            <span className="truncate text-muted-foreground">
+              {label === "URL" ? "nejm.org/…" : value}
+            </span>
+          </ShadcnButton>
+        ))}
+      </div>
+    </section>
+  );
+};
+
+ExampleChipsComponent.propTypes = {
+  className: PropTypes.string,
+  onTranslationRequest: PropTypes.func.isRequired,
+};
+
+export const ExampleChips = memo(ExampleChipsComponent);
 
 export default memo(Examples);

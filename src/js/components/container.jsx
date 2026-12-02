@@ -7,13 +7,22 @@ import {
   useState,
   useReducer,
 } from "react";
-import copy from "copy-to-clipboard";
 import SmoothScroll from "smooth-scroll";
 import PropTypes from "prop-types";
 import { saveAs } from "file-saver";
 import { useIntl } from "react-intl";
 import { usePrevious } from "web-common/hooks";
-import { pick, omit } from "web-common/utils";
+import {
+  CHOICE,
+  CHOICE_EXHAUSTED,
+  EMPTY,
+  ERROR,
+  MULTIPLE,
+  NOT_FOUND,
+  copyWithHtml,
+  pick,
+  omit,
+} from "web-common/utils";
 import {
   CiteprocWrapper,
   fetchAndParseIndependentStyle,
@@ -23,12 +32,11 @@ import {
 } from "web-common/cite";
 import { configureZoteroShim } from "web-common/zotero";
 import { minimizeCitationMarkup } from "../utils/minimizeCitationMarkup";
+import { copyWithFormats } from "../utils/clipboard";
 
 import {
   calcOffset,
   dedupMultipleChoiceItems,
-  ensureNoBlankItems,
-  fetchFromPermalink,
   fetchSchema,
   getMetaFromSchema,
   getOneTimeBibliographyOrFallback,
@@ -40,19 +48,24 @@ import {
   processMultipleChoiceItems,
   processSentenceCaseAPAItems,
   retrieveStylesData,
-  saveToPermalink,
   validateItem,
   validateUrl,
 } from "../utils";
 import { coreCitationStyles } from "../../../data/citation-styles-data.json";
 import defaults from "../constants/defaults";
+import {
+  bibKey,
+  getActivePrefix,
+  markChanged,
+} from "../bibliographies";
 import exportFormats from "../constants/export-formats";
 import ZoteroBib from "../zotero-translation-client.js";
 import ZBib from "./zbib";
 import { useUserTypeDetector } from "../hooks";
 import supportedLocales from "../../../data/supported-locales.json";
-import renamedStyles from "../../../data/renamed-styles.json";
+import primaryDialects from "../../../data/primary-dialects.json";
 import { createDocxFromHtml } from "../lib/docx";
+import { getSyncState } from "../sync";
 
 const defaultItem = {
   version: 0,
@@ -88,24 +101,71 @@ const REJECT_FETCH_INCOMING_STYLE = "REJECT_FETCH_INCOMING_STYLE";
 const TRANSLATION_RECEIVED = "TRANSLATION_RECEIVED";
 const TRANSLATION_PROCESSED = "TRANSLATION_PROCESSED";
 
-const fetchAndSelectStyle = async (dispatch, styleName, opts = {}) => {
+const getDefaultStyle = () => coreCitationStyles.find((cs) => cs.isDefault);
+
+const getStoredCitationStyleName = () =>
+  localStorage.getItem(bibKey("citation-style")) || getDefaultStyle().name;
+
+const postErrorMessage = (dispatch, message) =>
+  dispatch({
+    type: POST_MESSAGE,
+    message: { id: getNextMessageId(), kind: "ERROR", message },
+  });
+
+const fetchAndSelectStyleSilently = async (dispatch, styleName, opts = {}) => {
   dispatch({ type: REQUEST_FETCH_STYLE, styleName });
   try {
     const styleData = await fetchAndParseIndependentStyle(styleName);
     if (opts.store) {
-      localStorage.setItem(
-        "schroeder-cite-citation-style",
-        styleData.citationStyleName ?? styleName,
-      );
+      localStorage.setItem(bibKey("citation-style"), styleName);
     }
     dispatch({
       type: RECEIVE_FETCH_STYLE,
       ...styleData,
       ...opts,
     });
+    return true;
   } catch (error) {
+    console.error(error);
     dispatch({ type: ERROR_FETCH_STYLE, styleName, error });
+    return false;
   }
+};
+
+const fetchAndSelectStyle = async (dispatch, styleName, opts) => {
+  const isSelected = await fetchAndSelectStyleSilently(
+    dispatch,
+    styleName,
+    opts,
+  );
+  if (!isSelected) {
+    postErrorMessage(dispatch, "Failed to load the citation style.");
+  }
+  return isSelected;
+};
+
+const fetchAndSelectStyleOrDefault = async (dispatch, styleName, opts = {}) => {
+  const defaultStyle = getDefaultStyle();
+  if (
+    await fetchAndSelectStyleSilently(dispatch, styleName, {
+      isConfirmed: true,
+    })
+  ) {
+    return true;
+  }
+  const isFallbackSelected =
+    styleName !== defaultStyle.name &&
+    (await fetchAndSelectStyleSilently(dispatch, defaultStyle.name, {
+      isConfirmed: true,
+      ...opts,
+    }));
+  postErrorMessage(
+    dispatch,
+    isFallbackSelected
+      ? `Failed to load the citation style. Showing ${defaultStyle.title} instead.`
+      : "Failed to load the citation style.",
+  );
+  return false;
 };
 
 const maybeFetchIncomingStyle = async (
@@ -144,6 +204,23 @@ const configureZoteroSchema = async (dispatch, intl, apiAuthorityPart) => {
 
 const confirmStyle = (dispatch) => dispatch({ type: CONFIRM_CURRENT_STYLE });
 
+const storeExtraCitationStyles = (citationStyles) =>
+  localStorage.setItem(
+    "schroeder-cite-extra-citation-styles",
+    JSON.stringify(citationStyles.filter((cs) => !cs.isCore)),
+  );
+
+const getStoredCitationStyles = () => [
+  ...coreCitationStyles.map((cs) => ({
+    ...cs,
+    isDependent: 0,
+    parent: null,
+    isCore: true,
+  })),
+  ...(JSON.parse(localStorage.getItem("schroeder-cite-extra-citation-styles")) ||
+    []),
+];
+
 const reducer = (state, action) => {
   switch (action.type) {
     case REQUEST_FETCH_INCOMING_STYLE:
@@ -169,6 +246,9 @@ const reducer = (state, action) => {
           isFetching: false,
           xml: action.parentStyleXml ?? action.styleXml,
           isDependent: !!action.styleProps.parentStyleName,
+          localeOverride: action.styleProps.parentStyleName
+            ? action.styleProps.defaultLocale
+            : null,
           ...pick(action.styleProps, [
             "styleHasBibliography",
             "isNumericStyle",
@@ -178,7 +258,6 @@ const reducer = (state, action) => {
             "isSentenceCaseStyle",
             "title",
             "titleShort",
-            "id",
           ]),
         },
       };
@@ -215,7 +294,7 @@ const reducer = (state, action) => {
         },
         isFetching: false,
         bibliographyNeedsRebuild: true,
-        selected: action.styleName, // in case of dependant style, this is the name of the parent style
+        selected: action.styleName,
         xml: action.parentStyleXml ?? action.styleXml,
         isDependent: !!action.styleProps.parentStyleName,
         isConfirmed:
@@ -317,24 +396,24 @@ const reducer = (state, action) => {
 };
 
 const BibWebContainer = (props) => {
-  const remoteId = window.location.pathname.match(/\/([0-9a-fA-f]{32})/)?.[1];
   const citeproc = useRef(null);
   const bib = useRef(null);
   const abortController = useRef(null);
-  const copyDataInclude = useRef(null);
   const revertCitationStyle = useRef(null);
   const lastDeletedItem = useRef(null);
   const duplicate = useRef(null);
-  const initialCitationsCount = useRef(null);
   const copySingleTimeout = useRef(null);
   const [isDataReady, setIsDataReady] = useState(false);
   const [activeDialog, setActiveDialog] = useState(null);
   const [isPrintMode, setIsPrintMode] = useState(false);
   const wasDataReady = usePrevious(isDataReady);
-  const isReadOnly = isPrintMode || !!remoteId;
-  const hydrateItemsCount = props.hydrateItemsCount;
+  const isReadOnly = isPrintMode;
   const config = useMemo(
-    () => ({ ...defaults, ...props.config }),
+    () => ({
+      ...defaults,
+      ...props.config,
+      storagePrefix: getActivePrefix(),
+    }),
     [props.config],
   );
   const { keyboard, mouse, touch } = useUserTypeDetector();
@@ -344,22 +423,10 @@ const BibWebContainer = (props) => {
   if (bib.current === null) {
     bib.current = new ZoteroBib(config);
     bib.current.reloadItems();
-    initialCitationsCount.current = bib.current.items.length;
-  }
-
-  // isHydrated is true during hydration render. It is used throughout app to pretend we're ready
-  // (without any data) so that rendered components (almost) match static markup (otherwise we
-  // would be showing spinners etc.). Once app is hydrated, we operate normally.
-  const isHydrated = useRef(typeof props.hydrateItemsCount !== "undefined");
-
-  if (isHydrated.current && !isReadOnly) {
-    throw new Error(
-      `BibWebContainer bootstrapped incorrectly. RemoteID must be present to hydrate. Path: ${window.location.pathname}`,
-    );
   }
 
   const [state, dispatch] = useReducer(reducer, {
-    bibliography: { items: [], meta: null, lookup: {} },
+    bibliography: { items: [], meta: null, lookup: new Map() },
     bibliographyNeedsRebuild: false,
     bibliographyNeedsRefresh: false,
     incomingStyle: { isFetching: false },
@@ -396,8 +463,7 @@ const BibWebContainer = (props) => {
     copied: false,
   });
   const [title, setTitle] = useState(
-    props.title ||
-      (remoteId ? "" : localStorage.getItem("schroeder-cite-title") || ""),
+    props.title || localStorage.getItem(bibKey("title")) || "",
   );
   const prevTitle = usePrevious(title);
   const [identifier, setIdentifier] = useState("");
@@ -409,13 +475,11 @@ const BibWebContainer = (props) => {
   const [moreItemsLink, setMoreItemsLink] = useState(null);
   const [multipleChoiceItems, setMultipleChoiceItems] = useState(null);
   const [editorItem, setEditorItem] = useState(null);
-  const [permalink, setPermalink] = useState(null);
   const [isQueryHandled, setIsQueryHandled] = useState(
     window.location.pathname !== "/import",
   );
 
   const wasSentenceCaseStyle = usePrevious(state.isSentenceCaseStyle);
-  const useLegacy = useRef(true);
   const isStyleReady = state.selected && state.isConfirmed && !state.isFetching;
   const isIncomingStyleReady =
     state.incomingStyle && !state.incomingStyle.isFetching;
@@ -429,24 +493,25 @@ const BibWebContainer = (props) => {
     state.isSchemaReady &&
     !state.bibliographyNeedsRebuild;
 
-  const [citationStyles, setCitationStyles] = useState([
-    ...coreCitationStyles.map((cs) => ({
-      ...cs,
-      isDependent: 0,
-      parent: null,
-      isCore: true,
-    })),
-    ...(JSON.parse(
-      localStorage.getItem("schroeder-cite-extra-citation-styles"),
-    ) || []),
-  ]);
+  const [citationStyles, setCitationStyles] = useState(getStoredCitationStyles);
   citationStyles.sort((a, b) =>
     a.title.toUpperCase().localeCompare(b.title.toUpperCase()),
   );
 
-  const localCitationsCount = remoteId
-    ? initialCitationsCount.current
-    : bib.current.items.length;
+  const localCitationsCount = bib.current.items.length;
+  const getStoredCitationsCount = useCallback(
+    () => new ZoteroBib(config).items.length,
+    [config],
+  );
+
+  const currentStyle = useMemo(
+    () => ({
+      xml: state.xml,
+      styleHasBibliography: state.styleHasBibliography,
+      localeOverride: state.localeOverride,
+    }),
+    [state.xml, state.styleHasBibliography, state.localeOverride],
+  );
 
   const bibliographyRendered = useMemo(() => {
     return state.styleHasBibliography && state.bibliography.meta
@@ -470,25 +535,28 @@ const BibWebContainer = (props) => {
   const buildBibliography = useCallback(async () => {
     dispatch({ type: BEGIN_BUILD_BIBLIOGRAPHY });
 
+    // A read-only bibliography, like copies and exports, matches what the Zotero client renders:
+    // citeproc-js output is used as-is, without the error entries the editor shows for empty items
+    // and items a style renders nothing for
     //TODO: if citeproc.current use setStyle on CiteprocWrapper, once it supports localeOverride
     citeproc.current = await CiteprocWrapper.new(state.xml, {
       format: "html",
       formatOptions: { linkAnchors: isReadOnly },
       localeOverride: state.localeOverride,
+      primaryDialects,
       supportedLocales,
-      skipErrors: isReadOnly,
-      useCiteprocJS: useLegacy.current,
+      skipErrorChecking: isReadOnly,
+      useCiteprocJS: true,
     });
 
     const t0 = performance.now();
     citeproc.current.includeUncited("All");
-    citeproc.current.insertReferences(ensureNoBlankItems(bib.current.itemsCSL));
+    citeproc.current.insertReferences(bib.current.itemsCSL);
 
     let items, meta;
-    const lookup = bib.current.itemsRaw.reduce((acc, item) => {
-      acc[item.key] = item;
-      return acc;
-    }, {});
+    const lookup = new Map(
+      bib.current.itemsRaw.map((item) => [item.key, item]),
+    );
 
     if (state.styleHasBibliography) {
       citeproc.current.initClusters([]);
@@ -496,7 +564,7 @@ const BibWebContainer = (props) => {
       meta = citeproc.current.bibliographyMeta();
       const t1 = performance.now();
       console.log(
-        `Engine: ${useLegacy.current ? "JS" : "RS"}; ${bib.current.itemsRaw.length} items; Bibliography generation took ${(t1 - t0).toFixed(2)} milliseconds.`,
+        `${bib.current.itemsRaw.length} items; Bibliography generation took ${(t1 - t0).toFixed(2)} milliseconds.`,
       );
     } else {
       // init every single item as a separate cluster for fallback rendering
@@ -512,7 +580,7 @@ const BibWebContainer = (props) => {
       const render = citeproc.current.fullRender();
       const t1 = performance.now();
       console.log(
-        `Engine: ${useLegacy.current ? "JS" : "RS"}; ${bib.current.itemsRaw.length} items; Bibliography generation took ${(t1 - t0).toFixed(2)} milliseconds.`,
+        `${bib.current.itemsRaw.length} items; Bibliography generation took ${(t1 - t0).toFixed(2)} milliseconds.`,
       );
       items = bib.current.itemsRaw.map((item) => ({
         id: item.key,
@@ -528,18 +596,21 @@ const BibWebContainer = (props) => {
     const diff = citeproc.current.batchedUpdates();
     const t1 = performance.now();
     console.log(
-      `Engine: ${useLegacy.current ? "JS" : "RS"}; Bibliography update took ${(t1 - t0).toFixed(2)} milliseconds.`,
+      `Bibliography update took ${(t1 - t0).toFixed(2)} milliseconds.`,
     );
 
     if (bib.current.itemsRaw.length === 0) {
-      dispatch({ type: COMPLETE_REFRESH_BIBLIOGRAPHY, items: [], lookup: {} });
+      dispatch({
+        type: COMPLETE_REFRESH_BIBLIOGRAPHY,
+        items: [],
+        lookup: new Map(),
+      });
       return;
     }
 
-    const lookup = bib.current.itemsRaw.reduce((acc, item) => {
-      acc[item.key] = item;
-      return acc;
-    }, {});
+    const lookup = new Map(
+      bib.current.itemsRaw.map((item) => [item.key, item]),
+    );
     let items;
 
     if (diff.bibliography && state.styleHasBibliography) {
@@ -590,6 +661,56 @@ const BibWebContainer = (props) => {
     dispatch({ type: COMPLETE_REFRESH_BIBLIOGRAPHY, lookup, items });
   }, [state.styleHasBibliography, state.bibliography]);
 
+  const displayFirstCitationMessage = useCallback(() => {
+    const { user } = getSyncState();
+    const message = {
+      action: "Read More",
+      id: getNextMessageId(),
+      kind: "FIRST_CITATION",
+      message: user
+        ? "Your first citation has been added. It’s saved in this browser and synced to your account."
+        : "Your first citation has been added. Citations are stored locally in your browser.",
+      href: "/faq#where-is-my-bibliography-stored",
+    };
+    dispatch({ type: REPLACE_MESSAGE, kind: "WELCOME_MESSAGE", message });
+  }, []);
+
+  const handleReorderCitations = useCallback(
+    (srcItemKey, targetItemKey, placeBefore = false) => {
+      const reorderedItems = [...bib.current.itemsRaw];
+      const srcItemIndex = reorderedItems.findIndex(
+        (i) => i.key === srcItemKey,
+      );
+      const srcItem = reorderedItems.splice(srcItemIndex, 1).pop();
+      const targetItemIndex = reorderedItems.findIndex(
+        (i) => i.key === targetItemKey,
+      );
+      const effectiveTargetItemIndex = targetItemIndex + (placeBefore ? 0 : 1);
+      reorderedItems.splice(effectiveTargetItemIndex, 0, srcItem);
+
+      bib.current = new ZoteroBib({
+        ...config,
+        initialItems: reorderedItems,
+        override: true,
+      });
+      citeproc.current.resetReferences(bib.current.itemsCSL);
+      if (!state.styleHasBibliography) {
+        citeproc.current.initClusters(
+          bib.current.itemsRaw.map((item) => ({
+            id: item.key,
+            cites: [{ id: item.key }],
+          })),
+        );
+        citeproc.current.setClusterOrder(
+          bib.current.itemsRaw.map((item) => ({ id: item.key })),
+        );
+      }
+
+      dispatch({ type: BIBLIOGRAPHY_SOURCE_CHANGED });
+    },
+    [config, state.styleHasBibliography],
+  );
+
   const addItem = useCallback(
     (item, showFirstCitationMessage = true, index = null) => {
       duplicate.current = isDuplicate(item, bib.current.itemsRaw);
@@ -626,7 +747,7 @@ const BibWebContainer = (props) => {
       //TODO: optimise in bib
       const itemCSL = bib.current.itemsCSL.find((icsl) => icsl.id === item.key);
 
-      citeproc.current.insertReference(ensureNoBlankItems([itemCSL])[0]);
+      citeproc.current.insertReference(itemCSL);
       if (!state.styleHasBibliography) {
         citeproc.current.insertCluster({
           id: itemCSL.id,
@@ -663,18 +784,6 @@ const BibWebContainer = (props) => {
     [state.styleHasBibliography],
   );
 
-  const displayFirstCitationMessage = useCallback(() => {
-    const message = {
-      action: "Read More",
-      id: getNextMessageId(),
-      kind: "FIRST_CITATION",
-      message:
-        "Your first citation has been added. Citations are stored locally in your browser.",
-      href: "/faq#where-is-my-bibliography-stored",
-    };
-    dispatch({ type: REPLACE_MESSAGE, kind: "WELCOME_MESSAGE", message });
-  }, []);
-
   const displayWelcomeMessage = useCallback(() => {
     const message = {
       //action: "Accept",
@@ -690,52 +799,29 @@ const BibWebContainer = (props) => {
     async (styleName) => {
       const stylesData = await retrieveStylesData(config.stylesURL);
       const newStyleMeta = stylesData.find((sd) => sd.name === styleName);
-      setCitationStyles(
-        getExpandedCitationStyles(citationStyles, newStyleMeta),
+      const newCitationStyles = getExpandedCitationStyles(
+        citationStyles,
+        newStyleMeta,
       );
+      setCitationStyles(newCitationStyles);
+      if (!isReadOnly) {
+        storeExtraCitationStyles(newCitationStyles);
+      }
     },
-    [citationStyles, config.stylesURL],
+    [citationStyles, config.stylesURL, isReadOnly],
   );
 
-  const fetchRemoteBibliography = useCallback(async () => {
-    try {
-      const remoteData = await fetchFromPermalink(
-        `${config.storeURL}/${remoteId}`,
-      );
-      if (remoteData && "items" in remoteData) {
-        if (remoteData.citationStyle) {
-          if (remoteData.citationStyle in renamedStyles) {
-            console.warn(
-              `Using renamed citation style ${remoteData.citationStyle} to ${renamedStyles[remoteData.citationStyle]}`,
-            );
-            remoteData.citationStyle = renamedStyles[remoteData.citationStyle];
-          }
-          await fetchAndSelectStyle(dispatch, remoteData.citationStyle, {
-            isConfirmed: true,
-          });
-
-          var citationStyleMeta = citationStyles.find(
-            (cs) => cs.name === remoteData.citationStyle,
-          );
-          if (!citationStyleMeta) {
-            await installCitationStyle(remoteData.citationStyle);
-          }
-        }
-
-        bib.current = new ZoteroBib({
-          ...config,
-          initialItems: remoteData.items,
-          persist: false,
-        });
-
-        setTitle(remoteData?.title ?? "");
-        setIsDataReady(true);
-      }
-    } catch (e) {
-      window.history.pushState(null, null, "/");
-      handleError("Failed to load citations by id", e);
+  const handleError = useCallback((errorMessage, errorData) => {
+    const message = {
+      id: getNextMessageId(),
+      kind: "ERROR",
+      message: errorMessage,
+    };
+    dispatch({ type: POST_MESSAGE, message });
+    if (errorData) {
+      console.error(errorData);
     }
-  }, [citationStyles, config, handleError, installCitationStyle, remoteId]);
+  }, []);
 
   const getCopyData = useCallback(
     async (format, itemsCSL) => {
@@ -743,38 +829,24 @@ const BibWebContainer = (props) => {
       const { bibliographyItems, bibliographyMeta } =
         await getOneTimeBibliographyOrFallback(
           itemsCSL,
-          state.xml,
-          state.styleHasBibliography,
-          useLegacy.current,
-          { format, skipErrors: true },
+          currentStyle,
+          { format, skipErrorChecking: true },
         );
 
       if (bibliographyItems) {
         const copyData =
           format === "html"
-            ? state.styleHasBibliography
+            ? currentStyle.styleHasBibliography
               ? formatBib(bibliographyItems, bibliographyMeta)
               : formatFallback(bibliographyItems)
             : bibliographyItems.map((i) => i.value).join("\n");
 
-        if (exportFormats[format].include) {
-          copyDataInclude.current = [
-            {
-              mime: exportFormats[format].mime,
-              data: copyData,
-            },
-            {
-              mime: exportFormats[exportFormats[format].include].mime,
-              data: await getCopyData(exportFormats[format].include),
-            },
-          ];
-        }
         return copyData;
       }
 
       return "";
     },
-    [state.xml, state.styleHasBibliography],
+    [currentStyle],
   );
 
   const handleDownloadFile = useCallback(
@@ -796,10 +868,8 @@ const BibWebContainer = (props) => {
           const { bibliographyItems, bibliographyMeta } =
             await getOneTimeBibliographyOrFallback(
               bib.current.itemsCSL,
-              state.xml,
-              state.styleHasBibliography,
-              useLegacy.current,
-              { format: citeprocFormat, skipErrors: true },
+              currentStyle,
+              { format: citeprocFormat, skipErrorChecking: true },
             );
 
           if (!bibliographyItems) {
@@ -836,20 +906,8 @@ const BibWebContainer = (props) => {
         handleError("Unable to export bibliography", error);
       }
     },
-    [handleError, state.styleHasBibliography, state.xml],
+    [currentStyle, handleError, state.styleHasBibliography],
   );
-
-  const handleError = useCallback((errorMessage, errorData) => {
-    const message = {
-      id: getNextMessageId(),
-      kind: "ERROR",
-      message: errorMessage,
-    };
-    dispatch({ type: POST_MESSAGE, message });
-    if (errorData) {
-      console.error(errorData); //eslint-disable-line no-console
-    }
-  }, []);
 
   const handleCitationStyleChanged = useCallback(
     async (newCitationStyle) => {
@@ -867,8 +925,7 @@ const BibWebContainer = (props) => {
           setIsStylesDataLoading(false);
         }
       } else {
-        fetchAndSelectStyle(dispatch, newCitationStyle);
-        localStorage.setItem("schroeder-cite-citation-style", newCitationStyle);
+        fetchAndSelectStyle(dispatch, newCitationStyle, { store: true });
       }
     },
     [config.stylesURL, handleError],
@@ -891,12 +948,10 @@ const BibWebContainer = (props) => {
   }, []);
 
   const handleCitationCopy = useCallback(() => {
-    copyDataInclude.current = [
-      { mime: "text/plain", data: copyCitationState.inTextPlain },
-      { mime: "text/html", data: copyCitationState.inTextHtml },
-    ];
-
-    return copy(copyCitationState.inTextPlain);
+    return copyWithHtml(
+      copyCitationState.inTextPlain,
+      copyCitationState.inTextHtml,
+    );
   }, [copyCitationState.inTextHtml, copyCitationState.inTextPlain]);
 
   const handleCopySingle = useCallback(
@@ -910,45 +965,31 @@ const BibWebContainer = (props) => {
       try {
         const bibliographyHtml = await getCopyData(
           "html",
-          getItemsCSL([state.bibliography.lookup[citationKey]]),
+          getItemsCSL([state.bibliography.lookup.get(citationKey)]),
         );
         const bibliographyPlain = await getCopyData(
           "plain",
-          getItemsCSL([state.bibliography.lookup[citationKey]]),
+          getItemsCSL([state.bibliography.lookup.get(citationKey)]),
         );
         const minimized = minimizeCitationMarkup(bibliographyHtml);
         const plainToCopy = minimized.text || bibliographyPlain;
-        const copyPayload = [{ mime: "text/plain", data: plainToCopy }];
-        if (minimized.rtf) {
-          copyPayload.push({ mime: "text/rtf", data: minimized.rtf });
-        }
-        if (minimized.html) {
-          copyPayload.push({ mime: "text/html", data: minimized.html });
-        }
-        copyDataInclude.current = copyPayload;
+        const copied = await copyWithFormats(plainToCopy, {
+          html: minimized.html || bibliographyHtml,
+          rtf: minimized.rtf,
+        });
 
-        if (copy(plainToCopy)) {
+        if (copied) {
           setCopySingleState({ citationKey, copied: true });
           copySingleTimeout.current = setTimeout(() => {
             setCopySingleState({ citationKey: null, copied: false });
           }, 1000);
         }
-      } catch (_) {
+      } catch {
         setCopySingleState({ citationKey: null, copied: false });
       }
     },
     [getCopyData, minimizeCitationMarkup, state.bibliography.lookup],
   );
-
-  const handleCopyToClipboard = useCallback((ev) => {
-    if (copyDataInclude.current) {
-      copyDataInclude.current.forEach((copyDataFormat) => {
-        ev.clipboardData.setData(copyDataFormat.mime, copyDataFormat.data);
-      });
-      ev.preventDefault();
-      copyDataInclude.current = null;
-    }
-  }, []);
 
   const handleCitationModifierChange = useCallback((citationCopyModifiers) => {
     setCopyCitationState((state) => ({
@@ -966,16 +1007,11 @@ const BibWebContainer = (props) => {
     async (useIncomingStyle) => {
       addItem(itemToConfirm.item);
 
-      const { xml, styleHasBibliography } = useIncomingStyle
-        ? state.incomingStyle
-        : state;
       setItemUnderReview({
         item: itemToConfirm.item,
         ...(await getOneTimeBibliographyOrFallback(
           getItemsCSL([itemToConfirm.item]),
-          xml,
-          styleHasBibliography,
-          useLegacy.current,
+          useIncomingStyle ? state.incomingStyle : currentStyle,
         )),
       });
       setActiveDialog(null);
@@ -987,7 +1023,7 @@ const BibWebContainer = (props) => {
         });
       }
     },
-    [addItem, itemToConfirm, state],
+    [addItem, currentStyle, itemToConfirm, state],
   );
 
   const handleDeleteEntry = useCallback(
@@ -1025,44 +1061,6 @@ const BibWebContainer = (props) => {
     setTitle("");
     dispatch({ type: BIBLIOGRAPHY_SOURCE_CHANGED });
   }, [state.styleHasBibliography]);
-
-  const handleReorderCitations = useCallback(
-    (srcItemKey, targetItemKey, placeBefore = false) => {
-      const reorderedItems = [...bib.current.itemsRaw];
-      const srcItemIndex = reorderedItems.findIndex(
-        (i) => i.key === srcItemKey,
-      );
-      const srcItem = reorderedItems.splice(srcItemIndex, 1).pop();
-      const targetItemIndex = reorderedItems.findIndex(
-        (i) => i.key === targetItemKey,
-      );
-      const effectiveTargetItemIndex = targetItemIndex + (placeBefore ? 0 : 1);
-      reorderedItems.splice(effectiveTargetItemIndex, 0, srcItem);
-
-      bib.current = new ZoteroBib({
-        ...config,
-        initialItems: reorderedItems,
-        override: true,
-      });
-      citeproc.current.resetReferences(
-        ensureNoBlankItems(bib.current.itemsCSL),
-      );
-      if (!state.styleHasBibliography) {
-        citeproc.current.initClusters(
-          bib.current.itemsRaw.map((item) => ({
-            id: item.key,
-            cites: [{ id: item.key }],
-          })),
-        );
-        citeproc.current.setClusterOrder(
-          bib.current.itemsRaw.map((item) => ({ id: item.key })),
-        );
-      }
-
-      dispatch({ type: BIBLIOGRAPHY_SOURCE_CHANGED });
-    },
-    [config, state.styleHasBibliography],
-  );
 
   const handleDismiss = useCallback(
     (id) => {
@@ -1155,7 +1153,7 @@ const BibWebContainer = (props) => {
 
       if (state.isSentenceCaseStyle) {
         const itemsMetaData =
-          JSON.parse(localStorage.getItem("schroeder-cite-items-metadata")) ||
+          JSON.parse(localStorage.getItem(bibKey("items-metadata"))) ||
           {};
 
         if (!(itemKey in itemsMetaData)) {
@@ -1169,16 +1167,14 @@ const BibWebContainer = (props) => {
           ]),
         ];
         localStorage.setItem(
-          "schroeder-cite-items-metadata",
+          bibKey("items-metadata"),
           JSON.stringify(itemsMetaData),
         );
       }
       bib.current.updateItem(index, updatedItem);
       setEditorItem({ ...updatedItem });
 
-      citeproc.current.resetReferences(
-        ensureNoBlankItems(bib.current.itemsCSL),
-      );
+      citeproc.current.resetReferences(bib.current.itemsCSL);
       dispatch({ type: BIBLIOGRAPHY_SOURCE_CHANGED });
 
       // if edited item is itemUnderReview, update it as well
@@ -1186,7 +1182,7 @@ const BibWebContainer = (props) => {
         setItemUnderReview(updatedItem);
       }
     },
-    [handleError, itemUnderReview, state.isSentenceCaseStyle, state.meta],
+    [itemUnderReview, state.isSentenceCaseStyle, state.meta],
   );
 
   const handleMultipleChoiceCancel = useCallback(() => {
@@ -1196,39 +1192,25 @@ const BibWebContainer = (props) => {
 
   const handleMultipleChoiceMore = useCallback(async () => {
     setIsTranslatingMore(true);
-    try {
-      let { result, items, next } = await bib.current.translateIdentifier(
-        identifier,
-        {
-          endpoint: moreItemsLink,
-          add: false,
-        },
-      );
+    const { result, items, next } = await bib.current.translateIdentifier(
+      identifier,
+      { endpoint: moreItemsLink },
+    );
+    setIsTranslatingMore(false);
 
-      switch (result) {
-        case ZoteroBib.COMPLETE:
-        case ZoteroBib.MULTIPLE_CHOICES:
-          setIsTranslatingMore(false);
-          setActiveDialog("MULTIPLE_CHOICE_DIALOG");
-          setMoreItemsLink(next);
-          setMultipleChoiceItems(
-            dedupMultipleChoiceItems([
-              ...multipleChoiceItems,
-              ...(await processMultipleChoiceItems(
-                items,
-                state.meta.itemTypes,
-              )),
-            ]),
-          );
-          break;
-        case ZoteroBib.FAILED:
-          handleError("An error occurred while fetching more items.");
-          setIsTranslatingMore(false);
-          break;
-      }
-    } catch (e) {
-      handleError("An error occurred while fetching more items.", e);
-      setIsTranslatingMore(false);
+    if (result === CHOICE || result === CHOICE_EXHAUSTED) {
+      setActiveDialog("MULTIPLE_CHOICE_DIALOG");
+      setMoreItemsLink(next);
+      setMultipleChoiceItems(
+        dedupMultipleChoiceItems([
+          ...multipleChoiceItems,
+          ...(await processMultipleChoiceItems(items, state.meta.itemTypes)),
+        ]),
+      );
+    } else if (result === EMPTY) {
+      setMoreItemsLink(null);
+    } else {
+      handleError("An error occurred while fetching more items.");
     }
   }, [handleError, identifier, moreItemsLink, multipleChoiceItems, state.meta]);
 
@@ -1279,41 +1261,12 @@ const BibWebContainer = (props) => {
     [displayFirstCitationMessage],
   );
 
-  const handleOverride = useCallback(() => {
-    const localBib = new ZoteroBib(config);
-    localBib.clearItems();
-
-    bib.current = new ZoteroBib({
-      ...config,
-      initialItems: bib.current.itemsRaw,
-    });
-
-    localStorage.setItem("schroeder-cite-citation-style", state.selected);
-    localStorage.setItem(
-      "schroeder-cite-extra-citation-styles",
-      JSON.stringify(citationStyles.filter((cs) => !cs.isCore)),
-    );
-    localStorage.setItem("schroeder-cite-title", title);
-
-    isHydrated.current = false;
-
-    citeproc.current.recreateEngine({ formatOptions: { linkAnchors: false } });
-    history.replaceState(null, null, "/");
-    dispatch({ type: BIBLIOGRAPHY_SOURCE_REPLACED });
-  }, [state.selected, citationStyles, config, title]);
-
   const handleCancelPrintMode = useCallback(() => {
     setIsPrintMode(false);
   }, []);
 
-  const handleReadMoreClick = useCallback((event) => {
-    const target = document.querySelector(".zbib-illustration");
-    new SmoothScroll().animateScroll(target, event.currentTarget, {
-      header: ".message",
-      offset: calcOffset(),
-      speed: 1000,
-      speedAsDuration: true,
-    });
+  // The layout opens the guide at "About"; here we only retire the welcome message
+  const handleReadMoreClick = useCallback(() => {
     dispatch({ type: CLEAR_MESSAGE, kind: "WELCOME_MESSAGE" });
   }, []);
 
@@ -1350,29 +1303,17 @@ const BibWebContainer = (props) => {
     handleOpenEditor(itemUnderReview.item.key);
   }, [handleOpenEditor, itemUnderReview]);
 
-  const handleSave = useCallback(async () => {
-    try {
-      const key = await saveToPermalink(config.storeURL, {
-        title: title,
-        citationStyle: state.selected,
-        items: bib.current.itemsRaw,
-      });
-      setPermalink(`${window.location.origin}/${key}`);
-    } catch (e) {
-      setPermalink(null);
-      window.history.pushState(null, null, "/");
-      handleError("Failed to upload bibliography", e);
-    }
-  }, [state.selected, config, handleError, title]);
-
   const handleScroll = useCallback(() => {
     if (!state.messages.find((m) => m.kind === "WELCOME_MESSAGE")) {
       return;
     }
     const target = document.querySelector(".zbib-illustration");
+    if (!target) {
+      return;
+    }
     const isScrolledToIllustration = window.pageYOffset > target.offsetTop;
     if (isScrolledToIllustration) {
-      dispatch({ type: CLEAR_MESSAGE, kind: "WELCOME_MESSAGE " });
+      dispatch({ type: CLEAR_MESSAGE, kind: "WELCOME_MESSAGE" });
     }
   }, [state.messages]);
 
@@ -1388,10 +1329,7 @@ const BibWebContainer = (props) => {
         (cs) => cs.name !== deleteStyleName,
       );
       setCitationStyles(newCitationStyles);
-      localStorage.setItem(
-        "schroeder-cite-extra-citation-styles",
-        JSON.stringify(newCitationStyles.filter((cs) => !cs.isCore)),
-      );
+      storeExtraCitationStyles(newCitationStyles);
     },
     [citationStyles],
   );
@@ -1404,12 +1342,8 @@ const BibWebContainer = (props) => {
       );
       setCitationStyles(newCitationStyles);
 
-      fetchAndSelectStyle(dispatch, newStyleMeta.name);
-      localStorage.setItem(
-        "schroeder-cite-extra-citation-styles",
-        JSON.stringify(newCitationStyles.filter((cs) => !cs.isCore)),
-      );
-      localStorage.setItem("schroeder-cite-citation-style", newStyleMeta.name);
+      fetchAndSelectStyle(dispatch, newStyleMeta.name, { store: true });
+      storeExtraCitationStyles(newCitationStyles);
     },
     [citationStyles],
   );
@@ -1431,11 +1365,8 @@ const BibWebContainer = (props) => {
     if (revertCitationStyle.current) {
       fetchAndSelectStyle(dispatch, revertCitationStyle.current, {
         isConfirmed: true,
+        store: true,
       });
-      localStorage.setItem(
-        "schroeder-cite-citation-style",
-        revertCitationStyle.current,
-      );
     }
     setActiveDialog(null);
     revertCitationStyle.current = null;
@@ -1444,7 +1375,6 @@ const BibWebContainer = (props) => {
   const handleTitleChange = useCallback((title) => {
     dispatch({ type: CLEAR_ALL_MESSAGES });
     setItemUnderReview(null);
-    setPermalink(null);
     setTitle(title);
   }, []);
 
@@ -1464,9 +1394,8 @@ const BibWebContainer = (props) => {
       setIdentifier(identifier);
       setIsTranslating(true);
       setItemUnderReview(null);
-      setPermalink(null);
 
-      const opts = { add: false };
+      const opts = {};
 
       if (typeof AbortController === "function") {
         abortController.current = new AbortController();
@@ -1476,53 +1405,46 @@ const BibWebContainer = (props) => {
       let isUrl =
         !!multipleSelectedItems || (!shouldImport && isLikeUrl(identifier));
       if (identifier || isUrl) {
-        try {
-          var translationResponse;
-          if (isUrl) {
-            let url = validateUrl(identifier);
-            if (url) {
-              setIdentifier(url);
-            }
-            if (multipleSelectedItems) {
-              translationResponse = await bib.current.translateUrlItems(
-                url,
-                multipleSelectedItems,
-                opts,
-              );
-            } else {
-              translationResponse = await bib.current.translateUrl(url, opts);
-            }
-          } else if (shouldImport) {
-            translationResponse = await bib.current.translateImport(
-              identifier,
+        let translationResponse;
+        if (isUrl) {
+          let url = validateUrl(identifier);
+          if (url) {
+            setIdentifier(url);
+          }
+          if (multipleSelectedItems) {
+            translationResponse = await bib.current.translateUrlItems(
+              url,
+              multipleSelectedItems,
               opts,
             );
           } else {
-            translationResponse = await bib.current.translateIdentifier(
-              identifier,
-              opts,
-            );
+            translationResponse = await bib.current.translateUrl(url, opts);
           }
-
-          dispatch({
-            type: TRANSLATION_RECEIVED,
-            translationResponse,
+        } else if (shouldImport) {
+          translationResponse = await bib.current.translateImport(
             identifier,
-            shouldConfirm,
-            shouldImport,
-            shouldUseIncomingStyle,
-            isUrl,
-          });
-        } catch (e) {
-          if (
-            e instanceof DOMException &&
-            e.message === "The user aborted a request."
-          ) {
-            return;
-          }
-          handleError("An error occurred while citing this source.", e);
-          setIsTranslating(false);
+            opts,
+          );
+        } else {
+          translationResponse = await bib.current.translateIdentifier(
+            identifier,
+            opts,
+          );
         }
+
+        if (translationResponse.error?.name === "AbortError") {
+          return;
+        }
+
+        dispatch({
+          type: TRANSLATION_RECEIVED,
+          translationResponse,
+          identifier,
+          shouldConfirm,
+          shouldImport,
+          shouldUseIncomingStyle,
+          isUrl,
+        });
       } else {
         handleError(
           "Value entered doesn’t appear to be a valid URL or identifier",
@@ -1540,24 +1462,12 @@ const BibWebContainer = (props) => {
       translationResponse,
       isUrl,
     } = state.translation;
-    const { xml, styleHasBibliography } = shouldUseIncomingStyle
+    const targetStyle = shouldUseIncomingStyle
       ? state.incomingStyle
-      : state;
+      : currentStyle;
 
     switch (translationResponse.result) {
-      case ZoteroBib.COMPLETE:
-        if (translationResponse.items.length === 0) {
-          dispatch({
-            type: POST_MESSAGE,
-            message: {
-              id: getNextMessageId(),
-              kind: "INFO",
-              message: "No results found",
-            },
-          });
-          setIsTranslating(false);
-          return;
-        }
+      case MULTIPLE:
         var rootItems = translationResponse.items.filter(
           (item) => !item.parentItem,
         );
@@ -1574,9 +1484,7 @@ const BibWebContainer = (props) => {
             items: rootItems,
             ...(await getOneTimeBibliographyOrFallback(
               getItemsCSL(rootItems),
-              state.xml,
-              state.styleHasBibliography,
-              useLegacy.current,
+              currentStyle,
             )),
           };
 
@@ -1593,9 +1501,7 @@ const BibWebContainer = (props) => {
           };
           itemToConfirm.inCurrentStyle = await getOneTimeBibliographyOrFallback(
             getItemsCSL([translationResponse.items[0]]),
-            state.xml,
-            state.styleHasBibliography,
-            useLegacy.current,
+            currentStyle,
           );
 
           if (
@@ -1605,9 +1511,7 @@ const BibWebContainer = (props) => {
             itemToConfirm.inIncomingStyle =
               await getOneTimeBibliographyOrFallback(
                 getItemsCSL([translationResponse.items[0]]),
-                state.incomingStyle.xml,
-                state.incomingStyle.styleHasBibliography,
-                useLegacy.current,
+                state.incomingStyle,
               );
           }
 
@@ -1626,14 +1530,13 @@ const BibWebContainer = (props) => {
           item: translationResponse.items[0],
           ...(await getOneTimeBibliographyOrFallback(
             getItemsCSL([translationResponse.items[0]]),
-            xml,
-            styleHasBibliography,
-            useLegacy.current,
+            targetStyle,
           )),
         });
 
         break;
-      case ZoteroBib.MULTIPLE_CHOICES:
+      case CHOICE:
+      case CHOICE_EXHAUSTED:
         setIsTranslating(false);
         setActiveDialog("MULTIPLE_CHOICE_DIALOG");
         setMoreItemsLink(translationResponse.next);
@@ -1647,12 +1550,33 @@ const BibWebContainer = (props) => {
           ),
         );
         break;
-      case ZoteroBib.FAILED:
-        handleError("An error occurred while citing this source.");
+      case EMPTY:
+        if (translationResponse.reason === NOT_FOUND) {
+          dispatch({
+            type: POST_MESSAGE,
+            message: {
+              id: getNextMessageId(),
+              kind: "INFO",
+              message: "No results found",
+            },
+          });
+        } else {
+          handleError(
+            "An error occurred while citing this source.",
+            translationResponse.serverMessage,
+          );
+        }
+        setIsTranslating(false);
+        break;
+      case ERROR:
+        handleError(
+          "An error occurred while citing this source.",
+          translationResponse.error ?? translationResponse.serverMessage,
+        );
         setIsTranslating(false);
         break;
     }
-  }, [addItem, handleError, state]);
+  }, [addItem, currentStyle, handleError, state]);
 
   const handleTranslationCancel = useCallback(() => {
     if (abortController.current) {
@@ -1690,12 +1614,12 @@ const BibWebContainer = (props) => {
   const handleVisibilityChange = useCallback(() => {
     if (!isReadOnly && document.visibilityState === "visible") {
       const storageCitationStyle = localStorage.getItem(
-        "schroeder-cite-citation-style",
+        bibKey("citation-style"),
       );
+      setTitle(localStorage.getItem(bibKey("title")) || "");
+      setCitationStyles(getStoredCitationStyles());
       bib.current.reloadItems();
-      citeproc.current.resetReferences(
-        ensureNoBlankItems(bib.current.itemsCSL),
-      );
+      citeproc.current.resetReferences(bib.current.itemsCSL);
       if (!storageCitationStyle || storageCitationStyle === state.selected) {
         dispatch({ type: BIBLIOGRAPHY_SOURCE_CHANGED });
       } else {
@@ -1767,7 +1691,6 @@ const BibWebContainer = (props) => {
       state.isSchemaReady
     ) {
       buildBibliography();
-      setPermalink(null);
     }
   }, [
     buildBibliography,
@@ -1787,7 +1710,6 @@ const BibWebContainer = (props) => {
   useEffect(() => {
     if (state.bibliographyNeedsRefresh) {
       updateBibliography();
-      setPermalink(null);
     }
   }, [updateBibliography, state.bibliographyNeedsRefresh]);
 
@@ -1808,14 +1730,13 @@ const BibWebContainer = (props) => {
 
   useEffect(() => {
     if (
-      !remoteId &&
       !isReadOnly &&
       !localStorage.getItem("schroeder-cite-visited")
     ) {
       localStorage.setItem("schroeder-cite-visited", "true");
       displayWelcomeMessage();
     }
-  }, [displayWelcomeMessage, isReadOnly, remoteId]);
+  }, [displayWelcomeMessage, isReadOnly]);
 
   useEffect(() => {
     if (
@@ -1823,9 +1744,21 @@ const BibWebContainer = (props) => {
       typeof prevTitle !== "undefined" &&
       !isReadOnly
     ) {
-      localStorage.setItem("schroeder-cite-title", title);
+      localStorage.setItem(bibKey("title"), title);
     }
   }, [isReadOnly, title, prevTitle]);
+
+  // Tell sync when the open bibliography changes (its items, title or style)
+  const isFirstChange = useRef(true);
+  useEffect(() => {
+    if (isFirstChange.current) {
+      isFirstChange.current = false;
+      return;
+    }
+    if (!isReadOnly) {
+      markChanged();
+    }
+  }, [isReadOnly, state.bibliography, title, state.selected]);
 
   useEffect(() => {
     if (
@@ -1839,8 +1772,9 @@ const BibWebContainer = (props) => {
       window.history.replaceState(null, null, "/");
       setIsQueryHandled(true);
       const shouldConfirm = state.bibliography.items.length > 0;
+      const shouldSwitchStyle = !shouldConfirm && !!state.incomingStyle.xml;
       (async () => {
-        if (!shouldConfirm) {
+        if (shouldSwitchStyle) {
           await fetchAndSelectStyle(dispatch, state.incomingStyle.name, {
             isConfirmed: true,
             store: true,
@@ -1851,7 +1785,7 @@ const BibWebContainer = (props) => {
           null,
           shouldConfirm,
           false,
-          !shouldConfirm,
+          shouldSwitchStyle,
         );
       })();
     }
@@ -1908,36 +1842,25 @@ const BibWebContainer = (props) => {
   ]);
 
   useEffect(() => {
-    document.addEventListener("copy", handleCopyToClipboard, true);
-
     const params = new URLSearchParams(location.search);
-    //citeproc-rs is opt-in, i.e. if truthy then useLegacy = false, defaults to true
-    useLegacy.current =
-      !params.get("use_experimental_citeproc") ||
-      ["false", "0"].includes(params.get("use_experimental_citeproc"));
 
-    if (remoteId) {
-      configureZoteroSchema(dispatch, intl, config.apiAuthorityPart);
-      fetchRemoteBibliography();
-    } else {
-      const prefilledIdentifier = params.get("q") || "";
-      const incomingCitationStyle = params.get("style") || "";
-      const localCitationStyle =
-        localStorage.getItem("schroeder-cite-citation-style") ||
-        coreCitationStyles.find((cs) => cs.isDefault).name;
+    const prefilledIdentifier = params.get("q") || "";
+    const incomingCitationStyle = params.get("style") || "";
+    const localCitationStyle = getStoredCitationStyleName();
 
-      setIdentifier(prefilledIdentifier);
-      setIsDataReady(true);
-      configureZoteroSchema(dispatch, intl, config.apiAuthorityPart);
-      fetchAndSelectStyle(dispatch, localCitationStyle, { isConfirmed: true });
-      // for arrivals via /import we display incoming citation in current and incoming citation styles
-      if (!isQueryHandled && incomingCitationStyle) {
-        maybeFetchIncomingStyle(
-          dispatch,
-          incomingCitationStyle,
-          incomingCitationStyle === localCitationStyle,
-        );
-      }
+    setIdentifier(prefilledIdentifier);
+    setIsDataReady(true);
+    configureZoteroSchema(dispatch, intl, config.apiAuthorityPart);
+    fetchAndSelectStyleOrDefault(dispatch, localCitationStyle, {
+      store: true,
+    });
+    // for arrivals via /import we display incoming citation in current and incoming citation styles
+    if (!isQueryHandled && incomingCitationStyle) {
+      maybeFetchIncomingStyle(
+        dispatch,
+        incomingCitationStyle,
+        incomingCitationStyle === localCitationStyle,
+      );
     }
   }, []); //eslint-disable-line react-hooks/exhaustive-deps
 
@@ -1964,14 +1887,12 @@ const BibWebContainer = (props) => {
       citationStyle={state.selected}
       citationStyles={citationStyles}
       editorItem={editorItem}
-      hydrateItemsCount={hydrateItemsCount}
       identifier={identifier}
       incomingStyle={state.incomingStyle}
       selectedStyle={state.selectedStyle}
       isNoteStyle={state.isNoteStyle}
       isNumericStyle={state.isNumericStyle}
       isReadOnly={isReadOnly}
-      isHydrated={isHydrated.current}
       isReady={isReady}
       isPrintMode={isPrintMode}
       isSafari={isSafari}
@@ -1982,6 +1903,7 @@ const BibWebContainer = (props) => {
       itemToConfirm={itemToConfirm}
       itemUnderReview={itemUnderReview}
       localCitationsCount={localCitationsCount}
+      getStoredCitationsCount={getStoredCitationsCount}
       messages={state.messages}
       meta={state.meta}
       moreItemsLink={moreItemsLink}
@@ -2014,7 +1936,6 @@ const BibWebContainer = (props) => {
       onReviewDelete={handleReviewDelete}
       onReviewDismiss={handleReviewDismiss}
       onReviewEdit={handleReviewEdit}
-      onSave={handleSave}
       onShowDuplicate={handleShowDuplicate}
       onStyleInstallerCancel={handleStyleInstallerCancel}
       onStyleInstallerDelete={handleStyleInstallerDelete}
@@ -2032,11 +1953,9 @@ const BibWebContainer = (props) => {
       onTranslationCancel={handleTranslationCancel}
       onTranslationRequest={handleTranslateIdentifier}
       onCitationStyleChanged={handleCitationStyleChanged}
-      onOverride={handleOverride}
       onUndoDelete={handleUndoDelete}
       onSaveToZoteroShow={handleSaveToZoteroShow}
       onSaveToZoteroHide={handleSaveToZoteroHide}
-      permalink={permalink}
       stylesData={stylesData}
       styleHasBibliography={state.styleHasBibliography}
       title={title}
@@ -2046,7 +1965,6 @@ const BibWebContainer = (props) => {
 
 BibWebContainer.propTypes = {
   config: PropTypes.object,
-  hydrateItemsCount: PropTypes.number,
   title: PropTypes.string,
 };
 

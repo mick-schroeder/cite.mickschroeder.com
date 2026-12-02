@@ -49,7 +49,7 @@ const minimizeCitationMarkup = (html) => {
   });
 
   const stripLeadingNumber = () => {
-    const numberPattern = /^\s*[\[\(]?\d+[\]\)]?[.,]?\s*/;
+    const numberPattern = /^\s*[[(]?\d+[\])]?[.,]?\s*/;
     let node = container.firstChild;
 
     while (node) {
@@ -88,7 +88,7 @@ const minimizeCitationMarkup = (html) => {
 
   const cleanHtml = container.innerHTML.trim();
   const cleanText = (container.textContent || "")
-    .replace(/^\s*[\[\(]?\d+[\]\)]?[.,]?\s*/, "")
+    .replace(/^\s*[[(]?\d+[\])]?[.,]?\s*/, "")
     .replace(/\s+/g, " ")
     .trim();
 

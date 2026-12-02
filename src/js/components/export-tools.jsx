@@ -3,10 +3,23 @@ import PropTypes from "prop-types";
 import { useCallback, useEffect, useRef, useState, memo } from "react";
 import { FormattedMessage } from "react-intl";
 import { Button as ShadcnButton } from "./ui/button";
-import { ClipboardCopy, FileDown, Library } from "lucide-react";
+import {
+  Check,
+  ChevronDown,
+  ClipboardCopy,
+  Download,
+  FileDown,
+  Library,
+} from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "./ui/dropdown-menu";
+import { copyWithHtml } from "web-common/utils";
 
 import exportFormats from "../constants/export-formats";
-import cx from "classnames";
 
 const getFormatIcon = (format, cfg) => {
   if (cfg?.isCopyable)
@@ -17,9 +30,8 @@ const getFormatIcon = (format, cfg) => {
 };
 
 const ExportTools = (props) => {
-  const { getCopyData, isHydrated, isReady, itemCount, onDownloadFile } = props;
+  const { getCopyData, itemCount, onDownloadFile } = props;
   const [clipboardConfirmations, setClipboardConfirmations] = useState({});
-  const whenReadyData = useRef(false);
 
   const handleClipboardSuccess = useCallback((format) => {
     setClipboardConfirmations((prev) => {
@@ -35,8 +47,11 @@ const ExportTools = (props) => {
   const copyToClipboard = useCallback(
     async (format /*, isTopLevelButton*/) => {
       const text = await getCopyData(format);
-      const ok = copy(text);
-      if (ok) {
+      const result =
+        exportFormats[format].include === "html"
+          ? await copyWithHtml(text, await getCopyData("html"))
+          : await copy(text);
+      if (result) {
         handleClipboardSuccess(format);
       }
     },
@@ -45,103 +60,97 @@ const ExportTools = (props) => {
 
   const handleCopyFormat = useCallback(
     async (format) => {
-      if (isHydrated && !isReady) {
-        whenReadyData.current = { shouldCopy: true, format };
-        return;
-      }
       copyToClipboard(format);
     },
-    [copyToClipboard, isHydrated, isReady],
+    [copyToClipboard],
   );
 
   const handleDownloadFormat = useCallback(
     async (format) => {
-      if (isHydrated && !isReady) {
-        whenReadyData.current = { shouldDownload: true, format };
-        return;
-      }
       onDownloadFile(format);
     },
-    [isHydrated, isReady, onDownloadFile],
+    [onDownloadFile],
   );
 
   const isCopied = clipboardConfirmations["plain"];
 
-  useEffect(() => {
-    if (isReady && whenReadyData.current) {
-      if (whenReadyData.current.shouldCopy) {
-        const { format } = whenReadyData.current;
-        copyToClipboard(format);
-      } else if (whenReadyData.current.shouldDownload) {
-        const { format } = whenReadyData.current;
-        onDownloadFile(format);
-      }
-      whenReadyData.current = null;
-    }
-  }, [copyToClipboard, isReady, onDownloadFile]);
+  const isEmpty = itemCount === 0;
+  const otherFormats = Object.keys(exportFormats).filter((f) => f !== "plain");
 
   return (
-    <div className="export-tools py-4 md:px-10">
-      <div className={cx("btn-group", { success: isCopied })}>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full">
-          {Object.keys(exportFormats).map((format) => {
+    <div className="export-tools flex items-center gap-1">
+      <ShadcnButton
+        size="sm"
+        disabled={isEmpty}
+        onClick={() => handleCopyFormat("plain")}
+        data-format="plain"
+        className="clipboard-trigger gap-1.5"
+        aria-live="polite"
+      >
+        {isCopied ? (
+          <Check className="size-4" aria-hidden="true" />
+        ) : (
+          <ClipboardCopy className="size-4" aria-hidden="true" />
+        )}
+        {isCopied ? (
+          <FormattedMessage
+            id="zbib.export.copiedFeedback"
+            defaultMessage="Copied"
+          />
+        ) : (
+          <FormattedMessage id="zbib.export.copy" defaultMessage="Copy" />
+        )}
+      </ShadcnButton>
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <ShadcnButton
+            size="sm"
+            variant="outline"
+            disabled={isEmpty}
+            className="gap-1.5"
+          >
+            <Download className="size-4" aria-hidden="true" />
+            <span className="hidden sm:inline">
+              <FormattedMessage id="zbib.export.menu" defaultMessage="Export" />
+            </span>
+            <ChevronDown className="size-3.5 opacity-60" aria-hidden="true" />
+          </ShadcnButton>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end" className="w-52">
+          {otherFormats.map((format) => {
             const cfg = exportFormats[format];
             const copied = !!clipboardConfirmations[format];
-            if (cfg.isCopyable) {
-              return (
-                <ShadcnButton
-                  key={format}
-                  disabled={itemCount === 0 || copied}
-                  size="lg"
-                  onClick={() => handleCopyFormat(format)}
-                  data-format={format}
-                  className="clipboard-trigger w-full justify-center"
-                >
-                  <span className="inline-flex items-center gap-2">
-                    {getFormatIcon(format, cfg)}
-                    <span aria-live="polite">
-                      {copied ? (
-                        <FormattedMessage
-                          id="zbib.export.copiedFeedback"
-                          defaultMessage="Copied!"
-                        />
-                      ) : (
-                        cfg.label
-                      )}
-                    </span>
-                  </span>
-                </ShadcnButton>
-              );
-            }
-            // Downloadable button
             return (
-              <ShadcnButton
+              <DropdownMenuItem
                 key={format}
-                disabled={itemCount === 0}
-                size="lg"
-                variant="outline"
-                onClick={() => handleDownloadFormat(format)}
                 data-format={format}
-                className="w-full justify-center"
+                onClick={() =>
+                  cfg.isCopyable
+                    ? handleCopyFormat(format)
+                    : handleDownloadFormat(format)
+                }
               >
-                <span className="inline-flex items-center gap-2">
-                  {getFormatIcon(format, cfg)}
-                  <span>{cfg.label}</span>
-                </span>
-              </ShadcnButton>
+                {getFormatIcon(format, cfg)}
+                {copied ? (
+                  <FormattedMessage
+                    id="zbib.export.copiedFeedback"
+                    defaultMessage="Copied"
+                  />
+                ) : (
+                  cfg.label
+                )}
+              </DropdownMenuItem>
             );
           })}
-        </div>
-      </div>
+        </DropdownMenuContent>
+      </DropdownMenu>
     </div>
   );
 };
 
 ExportTools.propTypes = {
   getCopyData: PropTypes.func.isRequired,
-  isHydrated: PropTypes.bool,
   isReadOnly: PropTypes.bool,
-  isReady: PropTypes.bool,
   itemCount: PropTypes.number,
   onDownloadFile: PropTypes.func.isRequired,
 };

@@ -239,3 +239,21 @@
     @apply rounded-lg border bg-card text-card-foreground shadow;
   }
 }
+
+/* Bibliography entries: the drag grip stays faint until the row is hovered or
+   focused, but never disappears, so the row's layout doesn't shift. */
+@layer components {
+  .citation-container .entry-grip {
+    opacity: 0.35;
+    transition: opacity 120ms ease-out;
+  }
+  .citation-container:hover .entry-grip,
+  .citation-container:focus-within .entry-grip {
+    opacity: 1;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .citation-container .entry-grip {
+      transition: none;
+    }
+  }
+}

@@ -40,8 +40,9 @@ describe('Basic UI', () => {
 				});
 			}),
 		);
+		localStorage.setItem('schroeder-cite-citation-style', 'modern-language-association');
 		localStorage.setItem(
-			'zotero-bib-items',
+			'schroeder-cite-items',
 			JSON.stringify(localStorage100Items.slice(0, 5)) // improve performance by using a small slice
 		);
 		localStorage.setItem('schroeder-cite-title', 'hello world');
@@ -56,57 +57,34 @@ describe('Basic UI', () => {
 	test('Shows all UI elements', async () => {
 		renderWithProviders(<Container />);
 		expect(await screen.findByRole(
-			'heading', { name: 'ZoteroBib' })
+			'heading', { name: 'Generate free citations and tidy PDF filenames' })
 		).toBeInTheDocument();
 		expect(screen.getByRole(
-			'searchbox', { name: 'Enter a URL, ISBN, DOI, PMID, arXiv ID, or title' }
+			'searchbox', { name: 'Paste a URL, DOI, PMID, ISBN, arXiv ID, or title' }
 		)).toBeInTheDocument();
+		expect(screen.getByRole('button', { name: 'Cite' })).toBeInTheDocument();
+		expect(screen.getByRole('button', { name: 'Manual entry' })).toBeInTheDocument();
 		expect(screen.getByRole(
-			'button', { name: "Cite" }
-		)).toBeInTheDocument();
-		expect(screen.getByRole(
-			'button', { name: "Manual Entry" }
-		)).toBeInTheDocument();
-		expect(screen.getByRole(
-			'textbox', { name: "Bibliography Title" }
+			'textbox', { name: 'Bibliography Title' }
 		)).toHaveTextContent('hello world');
-		expect(screen.getByRole(
-			'combobox', { name: "Citation Style" }
-		)).toBeInTheDocument();
-		const bibliography = await screen.findByRole("list", { name: "Bibliography" }, { timeout: 3000 });
+		expect(screen.getByRole('combobox', { name: 'Citation Style' })).toBeInTheDocument();
+		const bibliography = await screen.findByRole('list', { name: 'Bibliography' }, { timeout: 3000 });
 		expect(bibliography).toBeInTheDocument();
-		const citations = getAllByRole(bibliography, 'listitem', { name: 'Citation' })
+		const citations = getAllByRole(bibliography, 'listitem', { name: 'Citation' });
 		expect(citations).toHaveLength(5);
-		expect(getByRole(
-			citations[0], 'button', { name: 'Copy Citation' })
-		).toBeInTheDocument();
-		expect(getByRole(
-			citations[0], 'button', { name: 'Copy Bibliography Entry' })
-		).toBeInTheDocument();
-		expect(getByRole(
-			citations[0], 'button', { name: 'Delete Entry' })
-		).toBeInTheDocument();
-		expect(screen.getByRole(
-			'button', { name: "Copy to Clipboard" }
-		)).toBeInTheDocument();
-		expect(screen.getByRole(
-			'button', { name: "Export Options" }
-		)).toBeInTheDocument();
-		expect(screen.getByRole(
-			'button', { name: "Delete Bibliography" }
-		)).toBeInTheDocument();
-		expect(screen.getByRole(
-			'button', { name: "Create" }
-		)).toBeInTheDocument();
-		expect(screen.getByRole(
-			'button', { name: "Awesome! Let’s start!" }
-		)).toBeInTheDocument();
-		expect(screen.getByRole(
-			'link', { name: "FAQ" }
-		)).toBeInTheDocument();
-		expect(screen.getByRole(
-			'link', { name: "Privacy" }
-		)).toBeInTheDocument();
+		expect(getByRole(citations[0], 'button', { name: 'Copy Citation' })).toBeInTheDocument();
+		expect(getByRole(citations[0], 'button', { name: 'Copy Bibliography Entry' })).toBeInTheDocument();
+		expect(getByRole(citations[0], 'button', { name: 'Delete Entry' })).toBeInTheDocument();
+		expect(screen.getByRole('button', { name: 'Copy' })).toBeInTheDocument();
+		expect(screen.getByRole('button', { name: 'Export' })).toBeInTheDocument();
+		expect(screen.getByRole('button', { name: 'Share' })).toBeInTheDocument();
+		expect(screen.getByRole('button', { name: 'Delete bibliography' })).toBeInTheDocument();
+		// The sidebar: bibliographies, the guide, and site links
+		expect(screen.getByRole('list', { name: 'Bibliographies' })).toBeInTheDocument();
+		expect(screen.getAllByRole('button', { name: 'New bibliography' }).length).toBeGreaterThan(0);
+		expect(screen.getByRole('button', { name: 'Help' })).toBeInTheDocument();
+		expect(screen.getByRole('link', { name: 'FAQ' })).toBeInTheDocument();
+		expect(screen.getByRole('link', { name: 'Privacy' })).toBeInTheDocument();
 	});
 
 	test('Change bibliography title', async () => {
