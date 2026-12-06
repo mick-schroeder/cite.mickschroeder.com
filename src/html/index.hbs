@@ -1,22 +1,25 @@
 <html lang="en" class="dark">
   <head>
     <meta http-equiv="content-type" content="text/html; charset=utf-8" />
-    <title>Mick Schroeder's Citation Generator</title>
+    <title>Free Citation Generator: AMA, APA, MLA &amp; more | Mick Schroeder</title>
     <meta
       name="description"
-      content="Generate free citations and PDF filenames for your research. Instantly search by DOI, PMID, or URL."
+      content="Free citation generator: paste a link, DOI, PMID, ISBN or title for a formatted citation in AMA, APA, MLA and more, then build your bibliography."
     />
-    <meta name="title" content="Mick Schroeder's Citation Generator" />
+    <link rel="canonical" href="https://cite.mickschroeder.com/" />
     <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://cite.mickschroeder.com" />
+    <meta property="og:url" content="https://cite.mickschroeder.com/" />
     <meta
       property="og:image"
       content="https://cite.mickschroeder.com/static/images/schroeder-cite-card.png"
     />
-    <meta property="og:title" content="Mick Schroeder's Citation Generator" />
+    <meta
+      property="og:title"
+      content="Free Citation Generator: AMA, APA, MLA &amp; more | Mick Schroeder"
+    />
     <meta
       property="og:description"
-      content="Generate free citations and PDF filenames for your research. Instantly search by DOI, PMID, or URL."
+      content="Free citation generator: paste a link, DOI, PMID, ISBN or title for a formatted citation in AMA, APA, MLA and more, then build your bibliography."
     />
     <meta property="og:site_name" content="cite.mickschroeder.com" />
     <meta name="author" content="Mick Schroeder, LLC" />
@@ -38,16 +41,19 @@
     />
     <link rel="manifest" href="/static/site.webmanifest" />
     <meta property="twitter:card" content="summary_large_image" />
-    <meta property="twitter:url" content="https://cite.mickschroeder.com" />
+    <meta property="twitter:url" content="https://cite.mickschroeder.com/" />
     <meta name="twitter:creator" content="@mick_schroeder" />
     <meta
       name="twitter:image"
       content="https://cite.mickschroeder.com/static/images/schroeder-cite-card.png"
     />
-    <meta name="twitter:title" content="Mick Schroeder's Citation Generator" />
+    <meta
+      name="twitter:title"
+      content="Free Citation Generator: AMA, APA, MLA &amp; more | Mick Schroeder"
+    />
     <meta
       name="twitter:description"
-      content="Generate free citations and PDF filenames for your research. Instantly search by DOI, PMID, or URL."
+      content="Free citation generator: paste a link, DOI, PMID, ISBN or title for a formatted citation in AMA, APA, MLA and more, then build your bibliography."
     />
     <meta name="color-scheme" content="dark" />
     <meta name="theme-color" content="#000000" />
@@ -59,29 +65,46 @@
       crossorigin="anonymous"
     ></script>
     <script type="application/ld+json">
-      { "@context": "https://schema.org", "@type": "WebSite", "name": "Mick
-      Schroeder's Citation Generator", "url": "https://cite.mickschroeder.com",
-      "description": "A free, open-source tool for generating citations from
-      PubMed, journals, websites, and books.", "publisher": { "@type":
-      "Organization", "name": "Mick Schroeder, LLC", "url":
-      "https://mickschroeder.com", "logo": { "@type": "ImageObject", "url":
-      "https://cite.mickschroeder.com/static/images/schroeder-cite-card.png" } }
-      }
-    </script>
-
-    <script type="application/ld+json">
-      { "@context": "https://schema.org", "@type": "SoftwareApplication",
-      "name": "Mick Schroeder's Citation Generator", "operatingSystem": "Web",
-      "applicationCategory": "EducationApplication", "offers": { "@type":
-      "Offer", "price": "0", "priceCurrency": "USD" }, "url":
-      "https://cite.mickschroeder.com", "publisher": { "@type": "Organization",
-      "name": "Mick Schroeder, LLC" } }
+      {{{json jsonLd}}}
     </script>
   </head>
   <body google-side-rail-overlap="true">
     <main id="zotero-bib">
-      <!-- Holds the column's place until the app renders, so ads that load first stay beside it -->
-      <div class="page-column" google-side-rail-overlap="false"></div>
+      <!-- Shown until the app renders: holds the column's place, so ads that load
+           first stay beside it, and gives crawlers that don't run scripts the
+           heading. Same markup as zbib.jsx, below the site bar and header. -->
+      <div class="min-h-[41px] border-b"></div>
+      <div class="page-column" google-side-rail-overlap="false">
+        <div class="min-h-[3.25rem]"></div>
+        <div class="px-4 pt-8 sm:px-6 sm:pt-12">
+          <h1
+            class="text-[clamp(3.25rem,11vw,6rem)] font-extrabold leading-[0.82] tracking-[-0.055em] min-[1200px]:text-[min(6rem,7vw)]"
+          >
+            <span
+              class="mb-[0.3em] block text-[clamp(1.5rem,4vw,2.25rem)] font-bold leading-none tracking-[-0.03em]"
+            >
+              Mick Schroeder’s
+            </span>
+            Citation Generator
+          </h1>
+          <p
+            class="mt-4 text-balance text-xl font-medium text-muted-foreground sm:text-2xl"
+          >
+            Generate free citations and tidy PDF filenames.
+          </p>
+          <noscript>
+            <p class="mt-8 max-w-xl">
+              Paste a link, DOI, PMID, ISBN, arXiv ID or title to get a
+              formatted citation, then build and export a bibliography. It
+              supports over 9,000 styles, including AMA, APA, MLA, Chicago and
+              Vancouver, and is free and open source. The generator needs
+              JavaScript; the
+              <a href="/faq" class="underline">FAQ</a>
+              explains how it works.
+            </p>
+          </noscript>
+        </div>
+      </div>
     </main>
     <script id="zotero-bib-config" type="application/json">
       {{{json indexConfig}}}
