@@ -273,9 +273,9 @@ const Review = ({
       </div>
       {isTranslating ? (
         <div className="space-y-3 p-4" aria-hidden="true">
-          <div className="h-4 w-11/12 animate-pulse rounded bg-muted" />
-          <div className="h-4 w-9/12 animate-pulse rounded bg-muted" />
-          <div className="h-4 w-10/12 animate-pulse rounded bg-muted" />
+          <div className="h-4 w-11/12 animate-pulse bg-muted" />
+          <div className="h-4 w-9/12 animate-pulse bg-muted" />
+          <div className="h-4 w-10/12 animate-pulse bg-muted" />
           <div className="mt-4 h-9 w-36 animate-pulse rounded-md bg-muted" />
         </div>
       ) : (

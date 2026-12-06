@@ -1,0 +1,11 @@
+# Mick Schroeder's Citation Generator
+
+> Paste a link, DOI, PMID, ISBN, arXiv ID or title and get a formatted citation, then build a bibliography. Free and open source.
+
+Supports over 9,000 Citation Style Language (CSL) styles, including AMA, APA, MLA, Chicago and Vancouver. Also suggests tidy filenames for PDFs. Bibliographies are saved in the browser; signing in to sync them is optional.
+
+## Links
+
+- [Citation Generator](https://cite.mickschroeder.com/): add `?q=` and a URL-encoded link or identifier to look it up, e.g. `https://cite.mickschroeder.com/?q=30280635`
+- [FAQ](https://cite.mickschroeder.com/faq): styles, storage, privacy and fixing problems
+- [Source code](https://github.com/mick-schroeder/cite.mickschroeder.com): GNU AGPL, a fork of ZoteroBib

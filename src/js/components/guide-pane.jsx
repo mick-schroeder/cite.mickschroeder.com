@@ -15,15 +15,20 @@ const tabs = {
   about: <FormattedMessage id="zbib.about" defaultMessage="About" />,
 };
 
-// The FAQ from src/html/faq.md (also the standalone /faq page), without its
-// page title
-const faqBody = faqHtml.replace(/<h1[^]*?<\/h1>/, "");
-
+// The FAQ from src/html/faq.md (also the standalone /faq page)
 const FaqPage = () => (
-  <div
-    className="faq prose prose-sm max-w-none dark:prose-invert prose-headings:scroll-mt-4 prose-h2:mt-8 prose-h2:text-xl prose-h3:text-base prose-a:text-primary [&_.anchor-link]:hidden"
-    dangerouslySetInnerHTML={{ __html: faqBody }}
-  />
+  <>
+    <h2 className="text-xl font-semibold tracking-tight">
+      <FormattedMessage
+        id="zbib.faq"
+        defaultMessage="Frequently asked questions"
+      />
+    </h2>
+    <div
+      className="faq prose mt-4 prose-sm max-w-none dark:prose-invert prose-headings:scroll-mt-4 prose-h2:mt-8 prose-h2:text-xl prose-h3:text-base prose-a:text-primary [&_.anchor-link]:hidden"
+      dangerouslySetInnerHTML={{ __html: faqHtml }}
+    />
+  </>
 );
 
 // Examples, about, help and the FAQ, shown in the detail pane beside the bibliography

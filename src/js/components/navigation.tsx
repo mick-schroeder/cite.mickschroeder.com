@@ -16,7 +16,7 @@ const Navigation = ({ accessory }: NavigationProps) => {
 
   return (
     <nav
-      className="mx-auto flex h-11 w-full max-w-4xl items-center justify-end gap-1 px-4"
+      className="flex min-h-[3.25rem] items-center justify-end gap-4 px-4 py-3 sm:px-6"
       aria-label={navLabel}
     >
       {accessory}

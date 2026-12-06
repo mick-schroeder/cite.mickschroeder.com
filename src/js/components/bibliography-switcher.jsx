@@ -258,7 +258,7 @@ const BibliographyMenuComponent = ({
         <DropdownMenuTrigger asChild>
           <ShadcnButton
             variant="ghost"
-            className="-ml-2 h-9 min-w-0 gap-1.5 px-2 text-base font-semibold"
+            className="-ml-2 h-9 min-w-0 max-w-[calc(100%+0.5rem)] gap-1.5 px-2 text-base font-semibold"
             aria-label={labels.switchLabel}
             title={labels.switchLabel}
           >
@@ -355,9 +355,9 @@ BibliographyMenuComponent.propTypes = {
 // The single Help link in the header; the guide dialog also holds About
 const GuideMenuComponent = ({ guidePage, onGuidePageChange }) => (
   <ShadcnButton
-    variant="ghost"
+    variant="link"
     size="sm"
-    className="text-muted-foreground hover:text-foreground"
+    className="h-7 px-0 font-normal text-muted-foreground hover:text-foreground hover:no-underline"
     onClick={() => onGuidePageChange(guidePage ? null : "help")}
   >
     <FormattedMessage id="zbib.help" defaultMessage="Help" />

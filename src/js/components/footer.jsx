@@ -27,7 +27,7 @@ export default memo(Footer);
 // The page footer: the shared Mick Schroeder footer, like the other sites. The
 // full license text is on the About page.
 export const StatusBar = memo(() => (
-  <div className="mx-auto mt-16 w-full max-w-4xl px-4">
+  <div className="mt-16 px-4 sm:px-6">
     <SiteFooter
       current="https://cite.mickschroeder.com"
       since={2020}

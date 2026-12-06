@@ -1,4 +1,4 @@
-<html lang="en">
+<html lang="en" class="dark">
   <head>
     <meta http-equiv="content-type" content="text/html; charset=utf-8" />
     <title>Mick Schroeder's Citation Generator</title>
@@ -21,7 +21,7 @@
     <meta property="og:site_name" content="cite.mickschroeder.com" />
     <meta name="author" content="Mick Schroeder, LLC" />
     <meta name="mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="stylesheet" type="text/css" href="/static/tailwind.css" />
     <link rel="icon" href="/static/icons/icon.svg" type="image/svg+xml" />
@@ -49,7 +49,8 @@
       name="twitter:description"
       content="Generate free citations and PDF filenames for your research. Instantly search by DOI, PMID, or URL."
     />
-    <meta name="theme-color" content="#1e50a0" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#000000" />
     <!-- Google adsense (adsbygoogle.js) -->
     <script
       async
@@ -76,8 +77,11 @@
       "name": "Mick Schroeder, LLC" } }
     </script>
   </head>
-  <body className="">
-    <main id="zotero-bib"></main>
+  <body google-side-rail-overlap="true">
+    <main id="zotero-bib">
+      <!-- Holds the column's place until the app renders, so ads that load first stay beside it -->
+      <div class="page-column" google-side-rail-overlap="false"></div>
+    </main>
     <script id="zotero-bib-config" type="application/json">
       {{{json indexConfig}}}
     </script>

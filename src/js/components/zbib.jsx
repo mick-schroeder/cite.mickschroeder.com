@@ -147,139 +147,144 @@ const ZBib = (props) => {
       className={cx(className, "flex min-h-dvh w-full flex-col bg-background")}
     >
       <SiteBar current="https://cite.mickschroeder.com" className="shrink-0" />
-      <header className="w-full shrink-0 border-b bg-background">
-        <Navigation
-          accessory={
-            <>
-              <GuideMenu guidePage={guidePage} onGuidePageChange={openGuide} />
-              <AccountButton />
-            </>
-          }
-        />
-      </header>
-
-      <div className="zotero-bib-inner flex min-h-0 flex-1 flex-col">
-        <div className="mx-auto w-full max-w-4xl px-4 pt-8 sm:pt-12">
-          <p className="text-lg font-medium text-muted-foreground sm:text-2xl">
-            Mick Schroeder&apos;s
-          </p>
-          <h1 className="text-5xl font-extrabold tracking-tighter sm:text-7xl">
-            <FormattedMessage
-              id="zbib.brand.product"
-              defaultMessage="Citation Generator"
-            />
-          </h1>
-          <p className="mt-3 max-w-xl text-base text-muted-foreground sm:text-lg">
-            <FormattedMessage
-              id="zbib.brand.tagline"
-              defaultMessage="Generate free citations and tidy PDF filenames."
-            />
-          </p>
-        </div>
-
-        <main className="min-w-0 flex-1">
-          {!props.isReadOnly && (
-            <div className="mx-auto w-full max-w-4xl px-4 pb-1 pt-8">
-              <CiteTools
-                {...pick(props, [
-                  "isTranslating",
-                  "onEditorOpen",
-                  "onTranslationCancel",
-                  "onTranslationRequest",
-                  "identifier",
-                ])}
-              />
-              <div className="mt-2 flex items-center gap-3">
-                <StyleSelector
-                  className="w-full sm:w-72"
-                  citationStyle={props.citationStyle ?? ""}
-                  citationStyles={
-                    Array.isArray(props.citationStyles)
-                      ? props.citationStyles
-                      : []
-                  }
-                  onCitationStyleChanged={props.onCitationStyleChanged}
+      <div className="page-column" google-side-rail-overlap="false">
+        <header className="w-full shrink-0">
+          <Navigation
+            accessory={
+              <>
+                <GuideMenu
+                  guidePage={guidePage}
+                  onGuidePageChange={openGuide}
                 />
-                <ShadcnButton
-                  variant="link"
-                  size="sm"
-                  className="ml-auto shrink-0 px-0 text-muted-foreground hover:text-foreground"
-                  onClick={props.onEditorOpen}
-                >
-                  <FormattedMessage
-                    id="zbib.manualEntry"
-                    defaultMessage="Manual entry"
-                  />
-                </ShadcnButton>
-              </div>
-            </div>
-          )}
-          {showResult && (
-            <div className="mx-auto w-full max-w-4xl px-4 pb-2 pt-3">
-              <div
-                role="region"
-                aria-label={resultLabel}
-                className="rounded-lg border bg-muted/30 p-3 sm:p-4"
-              >
-                <Review
+                <AccountButton />
+              </>
+            }
+          />
+        </header>
+
+        <div className="zotero-bib-inner flex min-h-0 flex-1 flex-col">
+          <div className="px-4 pt-8 sm:px-6 sm:pt-12">
+            <h1 className="text-[clamp(3.25rem,11vw,6rem)] font-extrabold leading-[0.82] tracking-[-0.055em] min-[1200px]:text-[min(6rem,7vw)]">
+              <span className="mb-[0.3em] block text-[clamp(1.5rem,4vw,2.25rem)] font-bold leading-none tracking-[-0.03em]">
+                Mick Schroeder’s
+              </span>{" "}
+              <FormattedMessage
+                id="zbib.brand.product"
+                defaultMessage="Citation Generator"
+              />
+            </h1>
+            <p className="mt-4 text-balance text-xl font-medium text-muted-foreground sm:text-2xl">
+              <FormattedMessage
+                id="zbib.brand.tagline"
+                defaultMessage="Generate free citations and tidy PDF filenames."
+              />
+            </p>
+          </div>
+
+          <main className="min-w-0 flex-1">
+            {!props.isReadOnly && (
+              <div className="w-full max-w-4xl px-4 pb-8 pt-8 sm:px-6">
+                <CiteTools
                   {...pick(props, [
                     "isTranslating",
-                    "itemUnderReview",
-                    "onReviewEdit",
-                    "onReviewDelete",
-                    "onReviewDismiss",
-                    "styleHasBibliography",
+                    "onEditorOpen",
+                    "onTranslationCancel",
+                    "onTranslationRequest",
+                    "identifier",
                   ])}
                 />
+                <div className="mt-2 flex items-center gap-3">
+                  <StyleSelector
+                    className="w-full sm:w-72"
+                    citationStyle={props.citationStyle ?? ""}
+                    citationStyles={
+                      Array.isArray(props.citationStyles)
+                        ? props.citationStyles
+                        : []
+                    }
+                    onCitationStyleChanged={props.onCitationStyleChanged}
+                  />
+                  <ShadcnButton
+                    variant="link"
+                    size="sm"
+                    className="ml-auto shrink-0 px-0 text-muted-foreground hover:text-foreground"
+                    onClick={props.onEditorOpen}
+                  >
+                    <FormattedMessage
+                      id="zbib.manualEntry"
+                      defaultMessage="Manual entry"
+                    />
+                  </ShadcnButton>
+                </div>
               </div>
-            </div>
-          )}
-          <BibliographySection
-            titleAccessory={
-              props.isReadOnly ? null : (
-                <BibliographyMenu
-                  activeTitle={props.title}
-                  activeCount={props.bibliography?.items?.length}
-                  citationStyle={props.citationStyle}
-                />
-              )
-            }
-            {...pick(props, [
-              "bibliography",
-              "bibliographyRendered",
-              "bibliographyRenderedNodes",
-              "citationStyle",
-              "citationStyles",
-              "copySingleState",
-              "getCopyData",
-              "isNoteStyle",
-              "isNumericStyle",
-              "isPrintMode",
-              "isReadOnly",
-              "isReady",
-              "isSortedStyle",
-              "getStoredCitationsCount",
-              "localCitationsCount",
-              "onCancelPrintMode",
-              "onCitationCopyDialogOpen",
-              "onCitationStyleChanged",
-              "onCopySingle",
-              "onDeleteCitations",
-              "onDeleteEntry",
-              "onDownloadFile",
-              "onEditorOpen",
-              "onReorderCitations",
-              "onSaveToZoteroShow",
-              "onTitleChanged",
-              "onTranslationRequest",
-              "styleHasBibliography",
-              "title",
-            ])}
-          />
-        </main>
-      </div>
+            )}
+            {showResult && (
+              <div className="w-full max-w-4xl px-4 pb-8 sm:px-6">
+                <div
+                  role="region"
+                  aria-label={resultLabel}
+                  className="rounded-lg border bg-muted/30 p-3 sm:p-4"
+                >
+                  <Review
+                    {...pick(props, [
+                      "isTranslating",
+                      "itemUnderReview",
+                      "onReviewEdit",
+                      "onReviewDelete",
+                      "onReviewDismiss",
+                      "styleHasBibliography",
+                    ])}
+                  />
+                </div>
+              </div>
+            )}
+            <BibliographySection
+              titleAccessory={
+                props.isReadOnly ? null : (
+                  <BibliographyMenu
+                    activeTitle={props.title}
+                    activeCount={props.bibliography?.items?.length}
+                    citationStyle={props.citationStyle}
+                  />
+                )
+              }
+              {...pick(props, [
+                "bibliography",
+                "bibliographyRendered",
+                "bibliographyRenderedNodes",
+                "citationStyle",
+                "citationStyles",
+                "copySingleState",
+                "getCopyData",
+                "isNoteStyle",
+                "isNumericStyle",
+                "isPrintMode",
+                "isReadOnly",
+                "isReady",
+                "isSortedStyle",
+                "getStoredCitationsCount",
+                "localCitationsCount",
+                "onCancelPrintMode",
+                "onCitationCopyDialogOpen",
+                "onCitationStyleChanged",
+                "onCopySingle",
+                "onDeleteCitations",
+                "onDeleteEntry",
+                "onDownloadFile",
+                "onEditorOpen",
+                "onReorderCitations",
+                "onSaveToZoteroShow",
+                "onTitleChanged",
+                "onTranslationRequest",
+                "styleHasBibliography",
+                "title",
+              ])}
+            />
+          </main>
+        </div>
 
-      <StatusBar />
+        <StatusBar />
+      </div>
 
       <Dialog
         open={Boolean(guidePage)}

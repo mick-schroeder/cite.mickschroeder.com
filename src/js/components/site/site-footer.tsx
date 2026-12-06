@@ -73,7 +73,7 @@ export function SiteFooter({
           {labels.privacy ?? "Privacy policy"}
         </a>
         <a href={terms} className={link}>
-          {labels.terms ?? "Terms"}
+          {labels.terms ?? "Terms of use"}
         </a>
         {code && (
           <a href={code} className={link}>

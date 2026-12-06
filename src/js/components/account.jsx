@@ -462,9 +462,9 @@ const AccountButtonComponent = () => {
         </DropdownMenu>
       ) : (
         <ShadcnButton
-          variant="ghost"
+          variant="link"
           size="sm"
-          className="text-muted-foreground hover:text-foreground"
+          className="h-7 px-0 font-normal text-muted-foreground hover:text-foreground hover:no-underline"
           onClick={() => actions.setIsSignInOpen(true)}
           title={signInLabel}
         >

@@ -1,8 +1,17 @@
 const { fontFamily } = require("tailwindcss/defaultTheme");
 
+// A theme colour from tailwind.css that also takes an opacity: bg-muted/30
+const color =
+  (name) =>
+  ({ opacityValue } = {}) =>
+    opacityValue === undefined || String(opacityValue).startsWith("var(")
+      ? `var(--${name})`
+      : `color-mix(in oklab, var(--${name}) calc(${opacityValue} * 100%), transparent)`;
+
 /** @type {import('tailwindcss').Config} */
 module.exports = {
-  darkMode: "media",
+  // Always dark: <html class="dark">
+  darkMode: "selector",
   content: [
     "./src/html/**/*.{hbs,html}",
     "./src/js/**/*.{js,jsx,ts,tsx}",
@@ -10,50 +19,61 @@ module.exports = {
     "./modules/web-common/**/*.{js,jsx}",
   ],
   theme: {
+    // Square corners, like the other sites; "rounded" is for the sites' icons
+    borderRadius: {
+      none: "0",
+      sm: "0",
+      DEFAULT: "0.25rem",
+      md: "0",
+      lg: "0",
+      xl: "0",
+      full: "9999px",
+    },
     extend: {
       fontFamily: {
-        sans: ["Helvetica Neue", "Helvetica", "Arial", ...fontFamily.sans],
+        sans: [
+          "Helvetica Neue",
+          "Helvetica",
+          "Inter Tight",
+          "Arial",
+          ...fontFamily.sans,
+        ],
       },
 
       colors: {
-        border: "var(--border)",
-        input: "var(--input)",
-        ring: "var(--ring)",
-        background: "var(--background)",
-        foreground: "var(--foreground)",
+        border: color("border"),
+        input: color("input"),
+        ring: color("ring"),
+        background: color("background"),
+        foreground: color("foreground"),
         primary: {
-          DEFAULT: "var(--primary)",
-          foreground: "var(--primary-foreground)",
+          DEFAULT: color("primary"),
+          foreground: color("primary-foreground"),
         },
         secondary: {
-          DEFAULT: "var(--secondary)",
-          foreground: "var(--secondary-foreground)",
+          DEFAULT: color("secondary"),
+          foreground: color("secondary-foreground"),
         },
         destructive: {
-          DEFAULT: "var(--destructive)",
-          foreground: "var(--destructive-foreground)",
+          DEFAULT: color("destructive"),
+          foreground: color("destructive-foreground"),
         },
         muted: {
-          DEFAULT: "var(--muted)",
-          foreground: "var(--muted-foreground)",
+          DEFAULT: color("muted"),
+          foreground: color("muted-foreground"),
         },
         accent: {
-          DEFAULT: "var(--accent)",
-          foreground: "var(--accent-foreground)",
+          DEFAULT: color("accent"),
+          foreground: color("accent-foreground"),
         },
         popover: {
-          DEFAULT: "var(--popover)",
-          foreground: "var(--popover-foreground)",
+          DEFAULT: color("popover"),
+          foreground: color("popover-foreground"),
         },
         card: {
-          DEFAULT: "var(--card)",
-          foreground: "var(--card-foreground)",
+          DEFAULT: color("card"),
+          foreground: color("card-foreground"),
         },
-      },
-      borderRadius: {
-        lg: "calc(var(--radius) + 4px)",
-        md: "calc(var(--radius) + 2px)",
-        sm: "var(--radius)",
       },
       keyframes: {
         "accordion-down": {

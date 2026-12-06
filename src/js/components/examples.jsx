@@ -314,7 +314,7 @@ const ExampleChipsComponent = ({ className, onTranslationRequest }) => {
             key={value}
             variant="outline"
             size="sm"
-            className="h-8 max-w-full gap-1.5 rounded-full"
+            className="h-8 max-w-full gap-1.5"
             data-value={value}
             onClick={handleClick}
             title={value}

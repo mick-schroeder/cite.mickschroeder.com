@@ -1,7 +1,3 @@
-# Mick Schroeder's Citation Generator
-
-## Frequently Asked Questions (FAQ)
-
 <nav>
   <ul>
   	<li><a href="#general">General</a></li>

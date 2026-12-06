@@ -61,7 +61,7 @@ const BibliographySection = (props) => {
       suppressHydrationWarning={true}
     >
       <div className="border-b bg-background">
-        <div className="mx-auto flex w-full max-w-4xl flex-wrap items-center gap-x-2 gap-y-2 px-4 py-2.5">
+        <div className="flex w-full max-w-4xl flex-wrap items-center gap-x-2 gap-y-2 px-4 py-2.5 sm:px-6">
           <div className="flex min-w-0 flex-1 basis-48 items-center gap-3">
             {isReadOnly ? (
               <h1 className="bibliography-title truncate text-base font-semibold">
@@ -99,7 +99,7 @@ const BibliographySection = (props) => {
               </h2>
             ) : null}
             {itemCount > 0 && (
-              <span className="shrink-0 text-sm text-muted-foreground">
+              <span className="hidden shrink-0 text-sm text-muted-foreground sm:inline">
                 {intl.formatMessage(
                   {
                     id: "zbib.bibliography.count",
@@ -145,14 +145,14 @@ const BibliographySection = (props) => {
       </div>
 
       {isEmpty ? (
-        <div className="mx-auto w-full max-w-4xl px-4 py-10">
-          <h2 className="empty-title text-lg font-semibold">
+        <div className="w-full max-w-4xl px-4 py-10 sm:px-6">
+          <h2 className="empty-title text-3xl font-extrabold tracking-[-0.04em] sm:text-4xl">
             <FormattedMessage
               id="zbib.bibliography.emptyTitle"
               defaultMessage="Start your bibliography"
             />
           </h2>
-          <p className="empty-lead mt-1 max-w-xl text-sm text-muted-foreground">
+          <p className="empty-lead mt-3 max-w-xl text-base text-muted-foreground">
             <FormattedMessage
               id="zbib.bibliography.emptyLead"
               defaultMessage="Every citation you look up is added here and saved in this browser. Reorder, edit, and export them when you’re ready."
@@ -166,7 +166,7 @@ const BibliographySection = (props) => {
           )}
         </div>
       ) : isReady ? (
-        <div className="mx-auto w-full max-w-4xl px-1 py-2 sm:px-4">
+        <div className="w-full max-w-4xl px-1 py-2 sm:px-3">
           <Bibliography
             {...pick(props, [
               "bibliographyRendered",

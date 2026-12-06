@@ -3,185 +3,50 @@
 @tailwind utilities;
 
 @layer base {
-  @theme inline {
-    --radius-sm: calc(var(--radius) - 4px);
-    --radius-md: calc(var(--radius) - 2px);
-    --radius-lg: var(--radius);
-    --radius-xl: calc(var(--radius) + 4px);
-    --color-background: var(--background);
-    --color-foreground: var(--foreground);
-    --color-card: var(--card);
-    --color-card-foreground: var(--card-foreground);
-    --color-popover: var(--popover);
-    --color-popover-foreground: var(--popover-foreground);
-    --color-primary: var(--primary);
-    --color-primary-foreground: var(--primary-foreground);
-    --color-secondary: var(--secondary);
-    --color-secondary-foreground: var(--secondary-foreground);
-    --color-muted: var(--muted);
-    --color-muted-foreground: var(--muted-foreground);
-    --color-accent: var(--accent);
-    --color-accent-foreground: var(--accent-foreground);
-    --color-destructive: var(--destructive);
-    --color-border: var(--border);
-    --color-input: var(--input);
-    --color-ring: var(--ring);
-    --color-chart-1: var(--chart-1);
-    --color-chart-2: var(--chart-2);
-    --color-chart-3: var(--chart-3);
-    --color-chart-4: var(--chart-4);
-    --color-chart-5: var(--chart-5);
-    --color-sidebar: var(--sidebar);
-    --color-sidebar-foreground: var(--sidebar-foreground);
-    --color-sidebar-primary: var(--sidebar-primary);
-    --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-    --color-sidebar-accent: var(--sidebar-accent);
-    --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-    --color-sidebar-border: var(--sidebar-border);
-    --color-sidebar-ring: var(--sidebar-ring);
+  /* Only devices without Helvetica download it, like the other sites */
+  @font-face {
+    font-family: "Inter Tight";
+    src: url("/static/fonts/inter-tight.woff2") format("woff2");
+    font-weight: 100 900;
+    font-style: normal;
+    font-display: swap;
   }
+
+  /* The colours every Mick Schroeder site uses: always dark */
   :root {
-    color-scheme: light;
-    --background: theme(colors.stone.50);
-    --foreground: theme(colors.stone.950);
-    --card: theme(colors.white);
-    --card-foreground: theme(colors.stone.950);
-    --popover: theme(colors.white);
-    --popover-foreground: theme(colors.stone.950);
-    --primary: theme(colors.emerald.600);
-    --primary-foreground: theme(colors.white);
-    --secondary: theme(colors.stone.100);
-    --secondary-foreground: theme(colors.stone.900);
-    --muted: theme(colors.stone.200);
-    --muted-foreground: theme(colors.stone.600);
-    --accent: theme(colors.stone.200);
-    --accent-foreground: theme(colors.stone.900);
-    --destructive: theme(colors.red.500);
-    --destructive-foreground: theme(colors.white);
-    --border: theme(colors.stone.200);
-    --input: theme(colors.stone.200);
-    --ring: theme(colors.emerald.600);
-    --chart-1: theme(colors.emerald.600);
-    --chart-2: theme(colors.emerald.500);
-    --chart-3: theme(colors.emerald.700);
-    --chart-4: theme(colors.teal.500);
-    --chart-5: theme(colors.lime.500);
-    --sidebar: theme(colors.white);
-    --sidebar-foreground: theme(colors.stone.900);
-    --sidebar-primary: theme(colors.emerald.600);
-    --sidebar-primary-foreground: theme(colors.white);
-    --sidebar-accent: theme(colors.stone.100);
-    --sidebar-accent-foreground: theme(colors.stone.900);
-    --sidebar-border: theme(colors.stone.200);
-    --sidebar-ring: theme(colors.emerald.500);
-    --navbar: theme(colors.white);
-    --navbar-foreground: theme(colors.stone.900);
-    --navbar-primary: theme(colors.emerald.600);
-    --navbar-primary-foreground: theme(colors.white);
-    --navbar-accent: theme(colors.stone.100);
-    --navbar-accent-foreground: theme(colors.stone.900);
-    --navbar-border: theme(colors.stone.200);
-    --navbar-ring: theme(colors.emerald.500);
-    --font-sans:
-      ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
-      Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif,
-      "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol",
-      "Noto Color Emoji";
-    --font-serif: ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
-    --font-mono:
-      ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
-      "Courier New", monospace;
-    --radius: 0.625rem;
-    --shadow-x: 0;
-    --shadow-y: 1px;
-    --shadow-blur: 3px;
-    --shadow-spread: 0px;
-    --shadow-opacity: 0.1;
-    --shadow-color: oklch(0 0 0);
-    --shadow-2xs: 0 1px 3px 0px hsl(0 0% 0% / 0.05);
-    --shadow-xs: 0 1px 3px 0px hsl(0 0% 0% / 0.05);
-    --shadow-sm:
-      0 1px 3px 0px hsl(0 0% 0% / 0.1), 0 1px 2px -1px hsl(0 0% 0% / 0.1);
-    --shadow:
-      0 1px 3px 0px hsl(0 0% 0% / 0.1), 0 1px 2px -1px hsl(0 0% 0% / 0.1);
-    --shadow-md:
-      0 1px 3px 0px hsl(0 0% 0% / 0.1), 0 2px 4px -1px hsl(0 0% 0% / 0.1);
-    --shadow-lg:
-      0 1px 3px 0px hsl(0 0% 0% / 0.1), 0 4px 6px -1px hsl(0 0% 0% / 0.1);
-    --shadow-xl:
-      0 1px 3px 0px hsl(0 0% 0% / 0.1), 0 8px 10px -1px hsl(0 0% 0% / 0.1);
-    --shadow-2xl: 0 1px 3px 0px hsl(0 0% 0% / 0.25);
-    --tracking-normal: 0em;
+    color-scheme: dark;
+    --background: #000;
+    --foreground: #f5f5f4;
+    --card: #000;
+    --card-foreground: oklch(0.985 0.001 106.423);
+    --popover: oklch(0.216 0.006 56.043);
+    --popover-foreground: oklch(0.985 0.001 106.423);
+    --primary: #34d399;
+    --primary-foreground: #022c22;
+    --secondary: oklch(0.274 0.006 286.033);
+    --secondary-foreground: oklch(0.985 0 0);
+    --muted: oklch(0.268 0.007 34.298);
+    --muted-foreground: oklch(0.709 0.01 56.259);
+    --accent: oklch(0.268 0.007 34.298);
+    --accent-foreground: oklch(0.985 0.001 106.423);
+    --destructive: oklch(0.704 0.191 22.216);
+    --destructive-foreground: #1c1917;
+    --border: oklch(1 0 0 / 10%);
+    --input: oklch(1 0 0 / 15%);
+    --ring: oklch(0.553 0.013 58.071);
     --spacing: 0.25rem;
   }
 
-  @media (prefers-color-scheme: dark) {
+  /* Browsers leave backgrounds out when printing, so print dark on white */
+  @media print {
     :root {
-      color-scheme: dark;
-      --background: theme(colors.stone.950);
-      --foreground: theme(colors.stone.100);
-      --card: theme(colors.stone.900);
-      --card-foreground: theme(colors.stone.100);
-      --popover: theme(colors.stone.900);
-      --popover-foreground: theme(colors.stone.100);
-      --primary: theme(colors.emerald.400);
-      --primary-foreground: theme(colors.stone.950);
-      --secondary: theme(colors.stone.900);
-      --secondary-foreground: theme(colors.stone.200);
-      --muted: theme(colors.stone.800);
-      --muted-foreground: theme(colors.stone.400);
-      --accent: theme(colors.stone.800);
-      --accent-foreground: theme(colors.stone.100);
-      --destructive: theme(colors.red.400);
-      --destructive-foreground: theme(colors.white);
-      --border: theme(colors.stone.800);
-      --input: theme(colors.stone.800);
-      --ring: theme(colors.emerald.400);
-      --chart-1: theme(colors.emerald.400);
-      --chart-2: theme(colors.emerald.500);
-      --chart-3: theme(colors.emerald.300);
-      --chart-4: theme(colors.teal.300);
-      --chart-5: theme(colors.lime.300);
-      --sidebar: theme(colors.stone.950);
-      --sidebar-foreground: theme(colors.stone.100);
-      --sidebar-primary: theme(colors.emerald.400);
-      --sidebar-primary-foreground: theme(colors.stone.950);
-      --sidebar-accent: theme(colors.stone.800);
-      --sidebar-accent-foreground: theme(colors.stone.200);
-      --sidebar-border: theme(colors.stone.800);
-      --sidebar-ring: theme(colors.emerald.400);
-      --navbar: theme(colors.stone.900);
-      --navbar-foreground: theme(colors.stone.100);
-      --navbar-primary: theme(colors.emerald.400);
-      --navbar-primary-foreground: theme(colors.stone.950);
-      --navbar-accent: theme(colors.stone.800);
-      --navbar-accent-foreground: theme(colors.stone.200);
-      --navbar-border: theme(colors.stone.800);
-      --navbar-ring: theme(colors.emerald.400);
-      --font-serif: ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
-      --font-mono:
-        ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
-        "Liberation Mono", "Courier New", monospace;
-      --radius: 0.625rem;
-      --shadow-x: 0;
-      --shadow-y: 1px;
-      --shadow-blur: 3px;
-      --shadow-spread: 0px;
-      --shadow-opacity: 0.1;
-      --shadow-color: oklch(0 0 0);
-      --shadow-2xs: 0 1px 3px 0px hsl(0 0% 0% / 0.05);
-      --shadow-xs: 0 1px 3px 0px hsl(0 0% 0% / 0.05);
-      --shadow-sm:
-        0 1px 3px 0px hsl(0 0% 0% / 0.1), 0 1px 2px -1px hsl(0 0% 0% / 0.1);
-      --shadow:
-        0 1px 3px 0px hsl(0 0% 0% / 0.1), 0 1px 2px -1px hsl(0 0% 0% / 0.1);
-      --shadow-md:
-        0 1px 3px 0px hsl(0 0% 0% / 0.1), 0 2px 4px -1px hsl(0 0% 0% / 0.1);
-      --shadow-lg:
-        0 1px 3px 0px hsl(0 0% 0% / 0.1), 0 4px 6px -1px hsl(0 0% 0% / 0.1);
-      --shadow-xl:
-        0 1px 3px 0px hsl(0 0% 0% / 0.1), 0 8px 10px -1px hsl(0 0% 0% / 0.1);
-      --shadow-2xl: 0 1px 3px 0px hsl(0 0% 0% / 0.25);
+      color-scheme: light;
+      --background: #fff;
+      --foreground: #000;
+      --card: #fff;
+      --card-foreground: #000;
+      --muted-foreground: #57534e;
+      --border: #d6d3d1;
     }
   }
 
@@ -191,6 +56,11 @@
 
   body {
     @apply bg-background text-foreground font-sans;
+  }
+
+  ::selection {
+    background: var(--primary);
+    color: var(--primary-foreground);
   }
 
   :is(button, a, [role="button"], input, select, textarea):focus-visible {
@@ -217,26 +87,27 @@
 }
 
 @layer components {
+  /* Everything below the links between sites sits in one centred column, with
+     the space beside it kept for AdSense's side rail ads. They show on windows
+     at least 1200px wide with 175px free on each side, over anything outside
+     the column. google-side-rail-overlap="false" on the column keeps them off
+     it; "true" on <body> lets them use the rest. */
+  .page-column {
+    @apply mx-auto flex min-h-dvh w-full max-w-4xl flex-col;
+  }
+  @media (min-width: 1200px) {
+    .page-column {
+      width: calc(100vw - 27rem);
+      padding-inline: 0.5rem;
+    }
+  }
+
   /* Link styling within section h3 without CSS nesting (keeps Tailwind/PostCSS happy) */
   section h3 .link {
     color: var(--primary);
   }
   section h3 .link:hover {
-    color: color-mix(in oklch, var(--primary) 80%, black);
-  }
-  .dark section h3 .link:hover {
     color: color-mix(in oklch, var(--primary) 85%, white);
-  }
-
-  .surface-muted {
-    @apply rounded-lg border shadow-sm;
-    background-color: color-mix(in oklch, var(--muted) 40%, transparent);
-    color: var(--muted-foreground);
-    border-color: var(--border);
-  }
-
-  .surface-card {
-    @apply rounded-lg border bg-card text-card-foreground shadow;
   }
 }
 

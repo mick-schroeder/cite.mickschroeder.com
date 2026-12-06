@@ -139,7 +139,7 @@ const CiteTools = ({
         </div>
         {!entry && !isTranslating && (
           <kbd
-            className="pointer-events-none mr-1 hidden h-5 select-none items-center rounded border bg-background px-1.5 font-mono text-[11px] text-muted-foreground lg:inline-flex"
+            className="pointer-events-none mr-1 hidden h-5 select-none items-center border bg-background px-1.5 font-mono text-[11px] text-muted-foreground lg:inline-flex"
             title={shortcutHint}
           >
             /

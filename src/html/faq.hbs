@@ -1,7 +1,7 @@
-<html lang="en">
+<html lang="en" class="dark">
   <head>
     <meta charset="UTF-8" />
-    <title>FAQ</title>
+    <title>FAQ — Mick Schroeder's Citation Generator</title>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="stylesheet" type="text/css" href="/static/tailwind.css" />
     <link rel="icon" href="/static/icons/icon.svg" type="image/svg+xml" />
@@ -17,31 +17,36 @@
       sizes="180x180"
     />
     <link rel="manifest" href="/static/site.webmanifest" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#000000" />
   </head>
   <body class="min-h-screen bg-background text-foreground">
     <!-- Links between the sites, filled in by main.js; the height saves their place -->
     <div id="site-bar" class="min-h-[41px]"></div>
 
-    <!-- Header / Back nav -->
-    <header class="w-full border-b bg-muted/20 relative z-10">
-      <div class="mx-auto max-w-5xl px-4 py-3">
-        <a href="/" class="inline-flex items-center gap-2 text-sm link">
-          <span aria-hidden="true">←</span>
-          <span>Back</span>
+    <div class="page-column">
+      <header class="flex min-h-[3.25rem] items-center px-4 py-3 sm:px-6">
+        <a href="/" class="text-lg font-bold tracking-tight">
+          Mick Schroeder’s Citation Generator
         </a>
-      </div>
-    </header>
+      </header>
 
-    <!-- Main content -->
-    <main class="mx-auto max-w-5xl px-4 py-8 pb-24 flex-1 w-full">
-      <section class="surface-card p-6 md:p-8">
+      <main class="faq px-4 pt-8 sm:px-6 sm:pt-12">
+        <h1
+          class="text-[clamp(3.25rem,11vw,6rem)] font-extrabold leading-[0.82] tracking-[-0.055em]"
+        >
+          FAQ
+        </h1>
         <article
-          class="prose prose-stone dark:prose-invert prose-headings:scroll-mt-24 prose-a:underline-offset-2 prose-a:text-primary"
+          class="prose prose-stone mt-10 dark:prose-invert prose-headings:scroll-mt-24 prose-h2:tracking-tight prose-a:underline-offset-2 hover:prose-a:text-primary [&_.anchor-link]:hidden"
         >
           {{{faq}}}
         </article>
-      </section>
-    </main>
+      </main>
+
+      <!-- The shared footer, filled in by main.js -->
+      <div id="site-footer"></div>
+    </div>
 
     <script src="/static/main.js"></script>
 
