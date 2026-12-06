@@ -51,9 +51,10 @@
     />
     <meta name="color-scheme" content="dark" />
     <meta name="theme-color" content="#000000" />
-    <!-- Google adsense (adsbygoogle.js) -->
+    <!-- Google AdSense. defer, not async: it measures the space for side rail ads
+         once, so it has to run after the stylesheet and .page-column are in place -->
     <script
-      async
+      defer
       src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6344797609391119"
       crossorigin="anonymous"
     ></script>

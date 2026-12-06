@@ -9,7 +9,7 @@ const srcStaticDir = path.join(projectRoot, "src", "static");
 const buildDir = path.join(projectRoot, "build");
 
 // Add any additional root-level assets here in the future
-const rootAssets = ["ads.txt", "llms.txt"];
+const rootAssets = ["ads.txt", "llms.txt", "robots.txt", "sitemap.xml"];
 
 async function copyRootAssets() {
   await fs.ensureDir(buildDir);
