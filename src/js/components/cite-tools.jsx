@@ -1,18 +1,24 @@
-import { Fragment, useCallback, useEffect, useRef, useState, memo } from "react";
+import {
+  Fragment,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  memo,
+} from "react";
 import PropTypes from "prop-types";
 import { useIntl, FormattedMessage } from "react-intl";
 import { Button as ShadcnButton } from "./ui/button";
 import { Loader2, X, Search } from "lucide-react";
 import Input from "./form/input";
 import { usePrevious } from "web-common/hooks";
-import { Quote, FilePenLine } from "lucide-react";
+import { Quote } from "lucide-react";
 
 const canCancel = typeof AbortController === "function";
 
 const CiteTools = ({
   identifier,
   isTranslating,
-  onEditorOpen,
   onTranslationCancel,
   onTranslationRequest,
 }) => {
@@ -30,10 +36,6 @@ const CiteTools = ({
     defaultMessage: "Add citation",
   });
 
-  const manualLabel = intl.formatMessage({
-    id: "zbib.manualEntry",
-    defaultMessage: "Manual entry",
-  });
   const citeHint = intl.formatMessage({
     id: "zbib.citeHint",
     defaultMessage:
@@ -90,7 +92,6 @@ const CiteTools = ({
     }
   }, [isTranslating, wasTranslating]);
 
-
   // "/" focuses the cite box from anywhere, like a search field in an app
   useEffect(() => {
     const handleKeyDown = (ev) => {
@@ -145,16 +146,6 @@ const CiteTools = ({
           </kbd>
         )}
         <ShadcnButton
-          variant="ghost"
-          size="icon"
-          className="size-9 shrink-0 text-muted-foreground hover:text-foreground"
-          onClick={onEditorOpen}
-          aria-label={manualLabel}
-          title={manualLabel}
-        >
-          <FilePenLine className="size-4" aria-hidden="true" />
-        </ShadcnButton>
-        <ShadcnButton
           variant={isTranslating && canCancel ? "outline" : "default"}
           className="h-9 shrink-0 gap-2 px-4"
           onClick={handleCiteOrCancel}
@@ -173,7 +164,10 @@ const CiteTools = ({
             ) : (
               <Fragment>
                 <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-                <FormattedMessage id="zbib.general.cite" defaultMessage="Cite" />
+                <FormattedMessage
+                  id="zbib.general.cite"
+                  defaultMessage="Cite"
+                />
               </Fragment>
             )
           ) : (
@@ -191,7 +185,6 @@ const CiteTools = ({
 CiteTools.propTypes = {
   identifier: PropTypes.string,
   isTranslating: PropTypes.bool,
-  onEditorOpen: PropTypes.func.isRequired,
   onTranslationCancel: PropTypes.func.isRequired,
   onTranslationRequest: PropTypes.func.isRequired,
 };

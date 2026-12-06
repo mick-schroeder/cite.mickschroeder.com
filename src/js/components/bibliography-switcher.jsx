@@ -1,31 +1,14 @@
 import {
   memo,
   useCallback,
-  useEffect,
   useMemo,
-  useRef,
   useState,
   useSyncExternalStore,
 } from "react";
 import PropTypes from "prop-types";
 import cx from "classnames";
 import { FormattedMessage, useIntl } from "react-intl";
-import {
-  BookOpenText,
-  Check,
-  ChevronsUpDown,
-  Copy,
-  ExternalLink,
-  HelpCircle,
-  Info,
-  Lightbulb,
-  MessageSquare,
-  MoreHorizontal,
-  Pencil,
-  Plus,
-  Search,
-  Trash2,
-} from "lucide-react";
+import { Check, ChevronDown, Copy, Pencil, Plus, Trash2 } from "lucide-react";
 import { Button as ShadcnButton } from "./ui/button";
 import {
   DropdownMenu,
@@ -36,7 +19,6 @@ import {
   DropdownMenuTrigger,
 } from "./ui/dropdown-menu";
 import Confirmation from "./confirmation";
-import { AccountPanel } from "./account";
 import {
   createBibliography,
   deleteBibliography,
@@ -48,10 +30,7 @@ import {
   subscribe,
 } from "../bibliographies";
 
-// Show a filter box once the list is long enough to need one
-const FILTER_THRESHOLD = 8;
-
-export const GUIDE_PAGES = ["examples", "about", "help", "faq"];
+export const GUIDE_PAGES = ["help", "about"];
 
 export const EXTERNAL_LINKS = [
   { href: "https://www.mickschroeder.com", label: "mickschroeder.com" },
@@ -84,11 +63,7 @@ const useBibliographies = (activeTitle, activeCount) => {
   );
 };
 
-const useBibliographyActions = ({
-  citationStyle,
-  onRenameActive,
-  labels,
-}) => {
+const useBibliographyActions = ({ citationStyle, onRenameActive, labels }) => {
   const [pendingDelete, setPendingDelete] = useState(null);
 
   const open = useCallback((id) => setActiveBibliography(id), []);
@@ -257,389 +232,12 @@ DeleteConfirmation.propTypes = {
   pendingDelete: PropTypes.object,
 };
 
-// A row's name, which turns into a text field while it is being renamed
-const RenameField = ({ initialValue, label, onCommit, onCancel }) => {
-  const inputRef = useRef(null);
-  const [value, setValue] = useState(initialValue);
-
-  useEffect(() => {
-    inputRef.current?.focus();
-    inputRef.current?.select();
-  }, []);
-
-  return (
-    <input
-      ref={inputRef}
-      value={value}
-      aria-label={label}
-      maxLength={500}
-      onChange={(ev) => setValue(ev.target.value)}
-      onBlur={() => onCommit(value)}
-      onKeyDown={(ev) => {
-        if (ev.key === "Enter") {
-          ev.preventDefault();
-          onCommit(value);
-        } else if (ev.key === "Escape") {
-          ev.preventDefault();
-          ev.stopPropagation();
-          onCancel();
-        }
-      }}
-      className="h-8 w-full rounded-md border bg-background px-2 text-sm shadow-sm focus-visible:!outline-none focus-visible:ring-2 focus-visible:ring-ring"
-    />
-  );
-};
-
-RenameField.propTypes = {
-  initialValue: PropTypes.string,
-  label: PropTypes.string.isRequired,
-  onCancel: PropTypes.func.isRequired,
-  onCommit: PropTypes.func.isRequired,
-};
-
-const BibliographyRow = ({
-  bibliography: b,
-  isRenaming,
-  labels,
-  onOpen,
-  onStartRename,
-  onRename,
-  onStopRename,
-  onDuplicate,
-  onDelete,
-}) => {
-  const name = nameOf(b, labels);
-
-  if (isRenaming) {
-    return (
-      <li className="px-0.5 py-0.5">
-        <RenameField
-          initialValue={b.title}
-          label={labels.renameLabel}
-          onCommit={(title) => {
-            onRename(b, title);
-            onStopRename();
-          }}
-          onCancel={onStopRename}
-        />
-      </li>
-    );
-  }
-
-  return (
-    <li className="group relative">
-      <button
-        type="button"
-        onClick={() => onOpen(b.id)}
-        onDoubleClick={() => onStartRename(b.id)}
-        aria-current={b.isActive ? "page" : undefined}
-        title={name}
-        className={cx(
-          "flex w-full items-center gap-2 rounded-md py-1.5 pl-2 pr-9 text-left text-sm transition-colors",
-          b.isActive
-            ? "bg-background font-medium text-foreground shadow-sm ring-1 ring-border"
-            : "text-muted-foreground hover:bg-muted hover:text-foreground",
-        )}
-      >
-        <BookOpenText
-          className={cx(
-            "size-4 shrink-0",
-            b.isActive ? "text-primary" : "text-muted-foreground",
-          )}
-          aria-hidden="true"
-        />
-        <span className={cx("min-w-0 flex-1 truncate", { italic: !b.title })}>
-          {name}
-        </span>
-      </button>
-      <span
-        className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-xs tabular-nums text-muted-foreground group-focus-within:invisible group-hover:invisible group-has-[[data-state=open]]:invisible"
-        aria-hidden="true"
-      >
-        {b.count}
-      </span>
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <ShadcnButton
-            variant="ghost"
-            size="icon"
-            className="absolute right-1 top-1/2 size-7 -translate-y-1/2 text-muted-foreground opacity-0 hover:text-foreground focus-visible:opacity-100 group-focus-within:opacity-100 group-hover:opacity-100 data-[state=open]:opacity-100"
-            aria-label={`${labels.optionsLabel}: ${name}`}
-          >
-            <MoreHorizontal className="size-4" aria-hidden="true" />
-          </ShadcnButton>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent
-          align="start"
-          side="right"
-          className="w-48"
-          // Leave focus where the chosen action puts it (the rename field,
-          // a new row, the delete dialog) rather than back on this button
-          onCloseAutoFocus={(ev) => ev.preventDefault()}
-        >
-          <DropdownMenuItem onClick={() => onStartRename(b.id)}>
-            <Pencil className="size-4" aria-hidden="true" />
-            <FormattedMessage
-              id="zbib.bibliographies.rename"
-              defaultMessage="Rename"
-            />
-          </DropdownMenuItem>
-          <DropdownMenuItem onClick={() => onDuplicate(b)}>
-            <Copy className="size-4" aria-hidden="true" />
-            <FormattedMessage
-              id="zbib.bibliographies.duplicate"
-              defaultMessage="Duplicate"
-            />
-          </DropdownMenuItem>
-          <DropdownMenuSeparator />
-          <DropdownMenuItem
-            className="text-destructive focus:text-destructive"
-            onClick={() => onDelete(b)}
-          >
-            <Trash2 className="size-4" aria-hidden="true" />
-            <FormattedMessage
-              id="zbib.bibliographies.delete"
-              defaultMessage="Delete bibliography"
-            />
-          </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
-    </li>
-  );
-};
-
-BibliographyRow.propTypes = {
-  bibliography: PropTypes.object.isRequired,
-  isRenaming: PropTypes.bool,
-  labels: PropTypes.object.isRequired,
-  onDelete: PropTypes.func.isRequired,
-  onDuplicate: PropTypes.func.isRequired,
-  onOpen: PropTypes.func.isRequired,
-  onRename: PropTypes.func.isRequired,
-  onStartRename: PropTypes.func.isRequired,
-  onStopRename: PropTypes.func.isRequired,
-};
-
-const SectionLabel = ({ children }) => (
-  <span className="px-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-    {children}
-  </span>
-);
-
-SectionLabel.propTypes = { children: PropTypes.node };
-
-const guideItems = [
-  {
-    page: "examples",
-    icon: Lightbulb,
-    label: <FormattedMessage id="zbib.examples" defaultMessage="Examples" />,
-  },
-  {
-    page: "about",
-    icon: Info,
-    label: <FormattedMessage id="zbib.about" defaultMessage="About" />,
-  },
-  {
-    page: "help",
-    icon: HelpCircle,
-    label: <FormattedMessage id="zbib.help" defaultMessage="Help" />,
-  },
-  {
-    page: "faq",
-    icon: MessageSquare,
-    label: <FormattedMessage id="zbib.faq" defaultMessage="FAQ" />,
-  },
-];
-
-const navItemClass = (isActive) =>
-  cx(
-    "flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm transition-colors",
-    isActive
-      ? "bg-background font-medium text-foreground shadow-sm ring-1 ring-border"
-      : "text-muted-foreground hover:bg-muted hover:text-foreground",
-  );
-
-// Left rail on large screens: the bibliographies, then the guide and links
-const BibliographySidebarComponent = ({
-  activeTitle,
-  activeCount,
-  citationStyle,
-  guidePage,
-  onGuidePageChange,
-  onRenameActive,
-}) => {
-  const labels = useLabels();
-  const bibliographies = useBibliographies(activeTitle, activeCount);
-  const {
-    open,
-    pendingDelete,
-    setPendingDelete,
-    handleNew,
-    handleRename,
-    handleDuplicate,
-    handleConfirmDelete,
-    handleCancelDelete,
-  } = useBibliographyActions({
-    citationStyle,
-    onRenameActive,
-    labels,
-  });
-  const [renamingId, setRenamingId] = useState(null);
-  const [filter, setFilter] = useState("");
-  const showFilter = bibliographies.length >= FILTER_THRESHOLD;
-  const query = showFilter ? filter.trim().toLowerCase() : "";
-  const visible = query
-    ? bibliographies.filter((b) =>
-        nameOf(b, labels).toLowerCase().includes(query),
-      )
-    : bibliographies;
-  const stopRename = useCallback(() => setRenamingId(null), []);
-
-  return (
-    <nav
-      aria-label={labels.sidebarLabel}
-      className="hidden w-64 shrink-0 flex-col border-r bg-muted/30 lg:flex"
-    >
-      <div className="flex min-h-14 items-center justify-between gap-2 border-b px-3">
-        <SectionLabel>{labels.listLabel}</SectionLabel>
-        <ShadcnButton
-          variant="ghost"
-          size="icon"
-          className="size-8 text-muted-foreground hover:text-foreground"
-          onClick={handleNew}
-          aria-label={labels.newLabel}
-          title={labels.newLabel}
-        >
-          <Plus className="size-4" aria-hidden="true" />
-        </ShadcnButton>
-      </div>
-
-      {showFilter && (
-        <div className="px-2 pt-2">
-          <div className="flex h-8 items-center gap-1.5 rounded-md border bg-background px-2 focus-within:ring-2 focus-within:ring-ring">
-            <Search
-              className="size-3.5 shrink-0 text-muted-foreground"
-              aria-hidden="true"
-            />
-            <input
-              type="search"
-              value={filter}
-              onChange={(ev) => setFilter(ev.target.value)}
-              onKeyDown={(ev) => ev.key === "Escape" && setFilter("")}
-              placeholder={labels.filterLabel}
-              aria-label={labels.filterLabel}
-              className="h-full min-w-0 flex-1 bg-transparent text-sm focus-visible:!outline-none"
-            />
-          </div>
-        </div>
-      )}
-
-      <ul
-        aria-label={labels.listLabel}
-        className="min-h-0 flex-1 space-y-0.5 overflow-y-auto overscroll-contain p-2"
-      >
-        {visible.map((b) => (
-          <BibliographyRow
-            key={b.id}
-            bibliography={b}
-            isRenaming={renamingId === b.id}
-            labels={labels}
-            onOpen={open}
-            onStartRename={setRenamingId}
-            onRename={handleRename}
-            onStopRename={stopRename}
-            onDuplicate={handleDuplicate}
-            onDelete={setPendingDelete}
-          />
-        ))}
-        {visible.length === 0 && (
-          <li className="px-2 py-1.5 text-sm italic text-muted-foreground">
-            {labels.noMatches}
-          </li>
-        )}
-        <li>
-          <button
-            type="button"
-            onClick={handleNew}
-            className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-          >
-            <Plus className="size-4 shrink-0" aria-hidden="true" />
-            {labels.newLabel}
-          </button>
-        </li>
-      </ul>
-
-      <div className="shrink-0 space-y-1 border-t p-2">
-        <div className="pb-1 pt-1">
-          <SectionLabel>{labels.guideLabel}</SectionLabel>
-        </div>
-        <ul className="space-y-0.5">
-          {guideItems.map(({ page, icon: Icon, label }) => (
-            <li key={page}>
-              <button
-                type="button"
-                className={navItemClass(guidePage === page)}
-                aria-current={guidePage === page ? "page" : undefined}
-                aria-pressed={guidePage === page}
-                onClick={() =>
-                  onGuidePageChange(guidePage === page ? null : page)
-                }
-              >
-                <Icon
-                  className={cx(
-                    "size-4 shrink-0",
-                    guidePage === page && "text-primary",
-                  )}
-                  aria-hidden="true"
-                />
-                {label}
-              </button>
-            </li>
-          ))}
-        </ul>
-      </div>
-
-      <AccountPanel />
-
-      <div className="flex shrink-0 flex-wrap gap-x-3 gap-y-1 border-t px-4 py-2.5 text-xs text-muted-foreground">
-        {EXTERNAL_LINKS.map(({ href, label }) => (
-          <a
-            key={href}
-            href={href}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 hover:text-foreground"
-          >
-            {label}
-            <ExternalLink className="size-3" aria-hidden="true" />
-          </a>
-        ))}
-      </div>
-
-      <DeleteConfirmation
-        pendingDelete={pendingDelete}
-        labels={labels}
-        onConfirm={handleConfirmDelete}
-        onCancel={handleCancelDelete}
-      />
-    </nav>
-  );
-};
-
-BibliographySidebarComponent.propTypes = {
-  activeCount: PropTypes.number,
-  activeTitle: PropTypes.string,
-  citationStyle: PropTypes.string,
-  guidePage: PropTypes.oneOf(GUIDE_PAGES),
-  onGuidePageChange: PropTypes.func.isRequired,
-  onRenameActive: PropTypes.func,
-};
-
-// Compact switcher next to the title, below the large-screen breakpoint
+// Switcher next to the title
 const BibliographyMenuComponent = ({
   activeTitle,
   activeCount,
   citationStyle,
+  onRename,
 }) => {
   const labels = useLabels();
   const bibliographies = useBibliographies(activeTitle, activeCount, false);
@@ -660,12 +258,21 @@ const BibliographyMenuComponent = ({
         <DropdownMenuTrigger asChild>
           <ShadcnButton
             variant="ghost"
-            size="icon"
-            className="size-8 shrink-0 text-muted-foreground hover:text-foreground lg:hidden"
+            className="-ml-2 h-9 min-w-0 gap-1.5 px-2 text-base font-semibold"
             aria-label={labels.switchLabel}
             title={labels.switchLabel}
           >
-            <ChevronsUpDown className="size-4" aria-hidden="true" />
+            <span
+              className={cx("truncate", {
+                "text-muted-foreground": !active?.title,
+              })}
+            >
+              {active ? nameOf(active, labels) : labels.untitled}
+            </span>
+            <ChevronDown
+              className="size-4 shrink-0 text-muted-foreground"
+              aria-hidden="true"
+            />
           </ShadcnButton>
         </DropdownMenuTrigger>
         <DropdownMenuContent
@@ -696,6 +303,15 @@ const BibliographyMenuComponent = ({
             <Plus className="size-4" aria-hidden="true" />
             {labels.newLabel}
           </DropdownMenuItem>
+          {active && onRename && (
+            <DropdownMenuItem onClick={onRename}>
+              <Pencil className="size-4" aria-hidden="true" />
+              <FormattedMessage
+                id="zbib.bibliographies.rename"
+                defaultMessage="Rename"
+              />
+            </DropdownMenuItem>
+          )}
           {active && (
             <DropdownMenuItem onClick={() => handleDuplicate(active)}>
               <Copy className="size-4" aria-hidden="true" />
@@ -730,10 +346,28 @@ const BibliographyMenuComponent = ({
 };
 
 BibliographyMenuComponent.propTypes = {
+  onRename: PropTypes.func,
   activeCount: PropTypes.number,
   activeTitle: PropTypes.string,
   citationStyle: PropTypes.string,
 };
 
-export const BibliographySidebar = memo(BibliographySidebarComponent);
+// The single Help link in the header; the guide dialog also holds About
+const GuideMenuComponent = ({ guidePage, onGuidePageChange }) => (
+  <ShadcnButton
+    variant="ghost"
+    size="sm"
+    className="text-muted-foreground hover:text-foreground"
+    onClick={() => onGuidePageChange(guidePage ? null : "help")}
+  >
+    <FormattedMessage id="zbib.help" defaultMessage="Help" />
+  </ShadcnButton>
+);
+
+GuideMenuComponent.propTypes = {
+  guidePage: PropTypes.oneOf(GUIDE_PAGES),
+  onGuidePageChange: PropTypes.func.isRequired,
+};
+
+export const GuideMenu = memo(GuideMenuComponent);
 export const BibliographyMenu = memo(BibliographyMenuComponent);

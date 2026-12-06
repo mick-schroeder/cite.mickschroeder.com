@@ -406,76 +406,21 @@ const SignInError = ({ error }) =>
           values={{ error }}
         />
       </span>
-      <button type="button" onClick={dismissSyncError} aria-label="Dismiss" className="hover:opacity-70">
+      <ShadcnButton
+        variant="ghost"
+        size="icon"
+        className="size-6"
+        onClick={dismissSyncError}
+        aria-label="Dismiss"
+      >
         <X className="size-3.5" aria-hidden="true" />
-      </button>
+      </ShadcnButton>
     </div>
   ) : null;
 
 SignInError.propTypes = { error: PropTypes.string };
 
-// The account area at the bottom of the sidebar
-const AccountPanelComponent = () => {
-  const sync = useSyncState();
-  const actions = useAccountActions();
-
-  if (!sync.enabled) {
-    return null;
-  }
-
-  return (
-    <div className="shrink-0 border-t p-2">
-      {!sync.user && <SignInError error={sync.error} />}
-      {sync.user ? (
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <button
-              type="button"
-              className="flex w-full items-center gap-2.5 rounded-md px-2 py-1.5 text-left transition-colors hover:bg-muted"
-            >
-              <Avatar user={sync.user} className="size-7" />
-              <span className="flex min-w-0 flex-1 flex-col">
-                <span className="truncate text-sm font-medium">{sync.user.name}</span>
-                <span className="flex items-center gap-1 truncate text-xs text-muted-foreground">
-                  <SyncIcon sync={sync} className="size-3 shrink-0" />
-                  <SyncStatusText sync={sync} />
-                </span>
-              </span>
-            </button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="start" side="top" className="w-60">
-            <AccountMenuItems sync={sync} actions={actions} />
-          </DropdownMenuContent>
-        </DropdownMenu>
-      ) : (
-        <button
-          type="button"
-          onClick={() => actions.setIsSignInOpen(true)}
-          disabled={sync.status === "loading"}
-          className="flex w-full items-center gap-2.5 rounded-md px-2 py-1.5 text-left transition-colors hover:bg-muted disabled:opacity-50"
-        >
-          <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary/15 text-primary">
-            <Cloud className="size-4" aria-hidden="true" />
-          </span>
-          <span className="flex min-w-0 flex-1 flex-col">
-            <span className="truncate text-sm font-medium">
-              <FormattedMessage id="zbib.account.signInTitle" defaultMessage="Sign in to sync" />
-            </span>
-            <span className="truncate text-xs text-muted-foreground">
-              <FormattedMessage
-                id="zbib.account.signInSubtitle"
-                defaultMessage="Back up and use on all your devices"
-              />
-            </span>
-          </span>
-        </button>
-      )}
-      <AccountDialogs sync={sync} actions={actions} />
-    </div>
-  );
-};
-
-// A compact account button for the header below the large breakpoint
+// The account button in the header
 const AccountButtonComponent = () => {
   const intl = useIntl();
   const sync = useSyncState();
@@ -518,13 +463,12 @@ const AccountButtonComponent = () => {
       ) : (
         <ShadcnButton
           variant="ghost"
-          size="icon"
+          size="sm"
           className="text-muted-foreground hover:text-foreground"
           onClick={() => actions.setIsSignInOpen(true)}
-          aria-label={signInLabel}
           title={signInLabel}
         >
-          <Cloud className="size-5" aria-hidden="true" />
+          <FormattedMessage id="zbib.account.signIn" defaultMessage="Sign in" />
         </ShadcnButton>
       )}
       <AccountDialogs sync={sync} actions={actions} />
@@ -532,5 +476,4 @@ const AccountButtonComponent = () => {
   );
 };
 
-export const AccountPanel = memo(AccountPanelComponent);
 export const AccountButton = memo(AccountButtonComponent);

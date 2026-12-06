@@ -1,9 +1,8 @@
 import PropTypes from "prop-types";
-import cx from "classnames";
 import { useCallback, useId, memo, useRef } from "react";
 import { FormattedMessage, useIntl } from "react-intl";
 import { Button as ShadcnButton } from "./ui/button";
-import { X } from "lucide-react";
+import { Badge } from "./ui/badge";
 import { LoaderCircle } from "lucide-react";
 import { isTriggerEvent } from "web-common/utils";
 import { useFocusManager } from "web-common/hooks";
@@ -40,22 +39,27 @@ const ChoiceItem = memo(({ item, onItemSelect }) => {
   return (
     <li
       aria-labelledby={id}
-      className="result"
+      className="cursor-pointer px-3 py-2.5 outline-none hover:bg-muted focus-visible:bg-muted"
       data-signature={item.signature}
       onKeyDown={onItemSelect}
       onClick={onItemSelect}
       tabIndex={-2}
     >
       {/* { badge && <span className="badge badge-light d-sm-none">{ badge }</span> } */}
-      <h5 id={id} className="title">
-        <span className="title-container">{title}</span>
+      <h5
+        id={id}
+        className="flex items-start justify-between gap-3 text-sm font-medium"
+      >
+        <span>{title}</span>
         {badge && (
-          <span className="badge badge-light d-xs-none d-sm-inline-block">
+          <Badge variant="secondary" className="shrink-0">
             {badge}
-          </span>
+          </Badge>
         )}
       </h5>
-      <p className="description">{item.value.description}</p>
+      <p className="mt-0.5 text-xs text-muted-foreground">
+        {item.value.description}
+      </p>
     </li>
   );
 });
@@ -89,9 +93,6 @@ const MultipleChoiceDialog = (props) => {
     useFocusManager(listRef);
   const persistBtnWidth = useRef(null); // To avoid button size change when spinner is shown, store the button width in a ref when it is firts rendered
   const intl = useIntl();
-  const useDescriptionColumn = !!multipleChoiceItems?.some(
-    (item) => item.value.description,
-  );
 
   const handleItemSelect = useCallback(
     (ev) => {
@@ -133,27 +134,12 @@ const MultipleChoiceDialog = (props) => {
     <Modal
       isOpen={activeDialog === "MULTIPLE_CHOICE_DIALOG"}
       contentlabel={title}
-      className={cx("multiple-choice-dialog modal modal-lg", {
-        "modal-with-footer": moreItemsLink,
-      })}
+      className="multiple-choice-dialog max-h-[85dvh] grid-rows-[auto_minmax(0,1fr)] sm:max-w-2xl"
       onRequestClose={onMultipleChoiceCancel}
       onAfterOpen={handleModalAfterOpen}
     >
-      <div className="modal-content" tabIndex={-1}>
-        <div className="modal-header">
-          <ShadcnButton
-            title={intl.formatMessage({
-              id: "zbib.modal.closeDialog",
-              defaultMessage: "Close",
-            })}
-            icon
-            className="close"
-            onClick={onMultipleChoiceCancel}
-          >
-            <X className="h-6 w-6 text-primary" aria-hidden="true" />
-          </ShadcnButton>
-        </div>
-        <div className="modal-body" tabIndex={-1}>
+      <div className="flex min-h-0 flex-col gap-3" tabIndex={-1}>
+        <div className="min-h-0 flex-1 overflow-y-auto" tabIndex={-1}>
           <ul
             tabIndex={0}
             ref={listRef}
@@ -161,9 +147,7 @@ const MultipleChoiceDialog = (props) => {
             onBlur={receiveBlur}
             onKeyDown={handleListKeyDown}
             aria-label="Results"
-            className={cx("results", {
-              "single-column": !useDescriptionColumn,
-            })}
+            className="divide-y rounded-md border"
           >
             {multipleChoiceItems.map((item) => (
               <ChoiceItem
@@ -175,8 +159,8 @@ const MultipleChoiceDialog = (props) => {
           </ul>
         </div>
         {moreItemsLink && (
-          <div className="modal-footer">
-            <div className="selection-count">
+          <div className="flex items-center justify-between gap-3 border-t pt-3">
+            <div className="text-sm text-muted-foreground">
               <FormattedMessage
                 id="zbib.multipleChoice.selectionCount"
                 defaultMessage="{count, plural, one {# item found} other {# items found}}"
@@ -189,7 +173,8 @@ const MultipleChoiceDialog = (props) => {
                 isTranslatingMore ? { width: persistBtnWidth.current } : {}
               }
               disabled={isTranslatingMore}
-              className="btn-outline-secondary btn-min-width btn-flex"
+              variant="outline"
+              className="min-w-28"
               onClick={handleMoreButtonClick}
             >
               {isTranslatingMore ? (

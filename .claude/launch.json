@@ -13,8 +13,22 @@
     {
       "name": "serve-build",
       "runtimeExecutable": "node",
-      "runtimeArgs": ["scripts/server.cjs"],
-      "port": 8000
+      "runtimeArgs": [
+        "scripts/server.cjs"
+      ],
+      "port": 8000,
+      "env": {
+        "TRANSLATE_URL": "http://192.168.1.14:1969"
+      }
+    },
+    {
+      "name": "worker",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "dev:worker"
+      ],
+      "port": 8787
     }
   ]
 }

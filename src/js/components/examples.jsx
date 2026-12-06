@@ -297,22 +297,18 @@ const ExampleChipsComponent = ({ className, onTranslationRequest }) => {
   return (
     <section
       aria-labelledby="example-chips-title"
-      className={cx("rounded-xl border border-dashed p-4 text-left", className)}
+      className={cx("text-left", className)}
     >
       <h2
         id="example-chips-title"
-        className="flex items-center gap-2 text-sm font-semibold"
+        className="text-sm font-medium text-muted-foreground"
       >
-        <Lightbulb className="size-4 text-primary" aria-hidden="true" />
-        <FormattedMessage id="zbib.examples.try" defaultMessage="Try an example" />
-      </h2>
-      <p className="mt-1 text-sm text-muted-foreground">
         <FormattedMessage
-          id="zbib.examples.tryLead"
-          defaultMessage="Each lookup gives you a formatted citation, a tidy PDF filename, and an open-access link when one exists."
+          id="zbib.examples.try"
+          defaultMessage="Try an example"
         />
-      </p>
-      <div className="mt-3 flex flex-wrap gap-2">
+      </h2>
+      <div className="mt-2 flex flex-wrap gap-2">
         {chipExamples.map(({ label, value, Icon }) => (
           <ShadcnButton
             key={value}

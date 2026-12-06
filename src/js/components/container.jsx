@@ -661,20 +661,6 @@ const BibWebContainer = (props) => {
     dispatch({ type: COMPLETE_REFRESH_BIBLIOGRAPHY, lookup, items });
   }, [state.styleHasBibliography, state.bibliography]);
 
-  const displayFirstCitationMessage = useCallback(() => {
-    const { user } = getSyncState();
-    const message = {
-      action: "Read More",
-      id: getNextMessageId(),
-      kind: "FIRST_CITATION",
-      message: user
-        ? "Your first citation has been added. It’s saved in this browser and synced to your account."
-        : "Your first citation has been added. Citations are stored locally in your browser.",
-      href: "/faq#where-is-my-bibliography-stored",
-    };
-    dispatch({ type: REPLACE_MESSAGE, kind: "WELCOME_MESSAGE", message });
-  }, []);
-
   const handleReorderCitations = useCallback(
     (srcItemKey, targetItemKey, placeBefore = false) => {
       const reorderedItems = [...bib.current.itemsRaw];
@@ -736,14 +722,6 @@ const BibWebContainer = (props) => {
         handleReorderCitations(item.key, bib.current.itemsRaw[index].key, true);
       }
 
-      if (
-        showFirstCitationMessage &&
-        !localStorage.getItem("zotero-bib-translated")
-      ) {
-        localStorage.setItem("zotero-bib-translated", "true");
-        displayFirstCitationMessage();
-      }
-
       //TODO: optimise in bib
       const itemCSL = bib.current.itemsCSL.find((icsl) => icsl.id === item.key);
 
@@ -759,7 +737,6 @@ const BibWebContainer = (props) => {
       }
     },
     [
-      displayFirstCitationMessage,
       handleReorderCitations,
       state.isSentenceCaseStyle,
       state.meta.baseMappings,
@@ -783,17 +760,6 @@ const BibWebContainer = (props) => {
     },
     [state.styleHasBibliography],
   );
-
-  const displayWelcomeMessage = useCallback(() => {
-    const message = {
-      //action: "Accept",
-      id: getNextMessageId(),
-      kind: "WELCOME_MESSAGE",
-      message:
-        "Mick Schroeder's Citation Generator uses cookies for Google Analytics and AdSense; by continuing to use it, you consent to this use.",
-    };
-    dispatch({ type: POST_MESSAGE, message });
-  }, []);
 
   const installCitationStyle = useCallback(
     async (styleName) => {
@@ -1250,15 +1216,8 @@ const BibWebContainer = (props) => {
     (hasCreatedItem = false) => {
       setEditorItem(null);
       setActiveDialog(null);
-
-      if (hasCreatedItem) {
-        if (!localStorage.getItem("zotero-bib-translated")) {
-          localStorage.setItem("zotero-bib-translated", "true");
-          displayFirstCitationMessage();
-        }
-      }
     },
-    [displayFirstCitationMessage],
+    [],
   );
 
   const handleCancelPrintMode = useCallback(() => {
@@ -1727,16 +1686,6 @@ const BibWebContainer = (props) => {
       setActiveDialog("CONFIRM_SENTENCE_CASE_STYLE");
     }
   }, [state.isConfirmed, state.isSentenceCaseStyle, wasSentenceCaseStyle]);
-
-  useEffect(() => {
-    if (
-      !isReadOnly &&
-      !localStorage.getItem("schroeder-cite-visited")
-    ) {
-      localStorage.setItem("schroeder-cite-visited", "true");
-      displayWelcomeMessage();
-    }
-  }, [displayWelcomeMessage, isReadOnly]);
 
   useEffect(() => {
     if (

@@ -75,6 +75,7 @@
     "@radix-ui/react-select": "^2.2.6",
     "@radix-ui/react-separator": "^1.1.7",
     "@radix-ui/react-slot": "^1.1.0",
+    "@radix-ui/react-tabs": "^1.2.2",
     "balanced-match": "^5.0.0",
     "better-auth": "^1.7.29",
     "class-variance-authority": "^0.7.1",

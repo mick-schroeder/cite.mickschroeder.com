@@ -1,5 +1,6 @@
 import { X } from "lucide-react";
 import { Button as ShadcnButton } from "./ui/button";
+import { Checkbox } from "./ui/checkbox";
 import { formatBib, formatFallback } from "web-common/cite";
 import { FormattedMessage, useIntl } from "react-intl";
 import { isTriggerEvent } from "web-common/utils";
@@ -70,32 +71,29 @@ const MultipleLitemsList = forwardRef(
         onBlur={receiveBlur}
         onKeyDown={handleListKeyDown}
         aria-label="Results"
-        className="results"
+        className="divide-y rounded-md border"
       >
         {(multipleItems?.bibliographyItems ?? []).map((item, index) => (
           <li
             aria-labelledby={`citation-${item.id}`}
             key={item.id}
             data-key={item.id}
-            className="result"
+            className="flex cursor-pointer items-start gap-3 px-3 py-2.5 hover:bg-muted"
             onClick={onItemSelectionChange}
           >
             <div
               id={`citation-${item.id}`}
-              className="csl-entry-container"
+              className="csl-entry-container min-w-0 flex-1 text-sm"
               dangerouslySetInnerHTML={{
                 __html:
                   bibliographyRenderedNodes[index]?.innerHTML || item.value,
               }}
             />
-            <div className="checkbox-container">
-              <input
+            <div className="shrink-0 pt-0.5">
+              <Checkbox
                 aria-labelledby={`citation-${item.id}`}
                 checked={selectedItems.includes(item.id)}
-                className="checkbox"
-                onChange={onItemSelectionChange}
                 tabIndex={-2}
-                type="checkbox"
               />
             </div>
           </li>
@@ -237,12 +235,12 @@ const MultipleItemsDialog = (props) => {
     <Modal
       isOpen={!!isOpen}
       contentlabel={title}
-      className="multiple-items-dialog modal modal-lg modal-with-footer"
+      className="multiple-items-dialog max-h-[85dvh] grid-rows-[auto_minmax(0,1fr)] sm:max-w-2xl"
       onAfterOpen={handleModalAfterOpen}
       onRequestClose={handleCancel}
     >
-      <div className="modal-content" tabIndex={-1}>
-        <div className="modal-body" tabIndex={-1}>
+      <div className="flex min-h-0 flex-col gap-3" tabIndex={-1}>
+        <div className="min-h-0 flex-1 overflow-y-auto" tabIndex={-1}>
           <MultipleLitemsList
             ref={listRef}
             multipleItems={multipleItems}
@@ -251,16 +249,17 @@ const MultipleItemsDialog = (props) => {
           />
         </div>
         <div
-          className="modal-footer"
+          className="flex flex-wrap items-center justify-between gap-3 border-t pt-3"
           ref={footerRef}
           onFocus={handleFocus}
           onBlur={handleBlur}
           onKeyDown={handleFooterKeyDown}
           tabIndex={0}
         >
-          <div className="selection-count">
+          <div className="flex items-center gap-1">
             <ShadcnButton
-              className="btn btn-link"
+              variant="ghost"
+              size="sm"
               onClick={handleSelectAll}
               tabIndex={-2}
             >
@@ -270,7 +269,8 @@ const MultipleItemsDialog = (props) => {
               />
             </ShadcnButton>
             <ShadcnButton
-              className="btn btn-link"
+              variant="ghost"
+              size="sm"
               onClick={handleClearSelection}
               tabIndex={-2}
             >
@@ -281,8 +281,9 @@ const MultipleItemsDialog = (props) => {
             </ShadcnButton>
           </div>
           <ShadcnButton
+            variant="outline"
             disabled={selectedItems.length === 0}
-            className="btn-outline-secondary btn-min-width"
+            className="btn-outline-secondary min-w-28"
             onClick={handleAddSelected}
             tabIndex={-2}
           >

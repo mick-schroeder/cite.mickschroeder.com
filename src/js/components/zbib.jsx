@@ -3,12 +3,13 @@ import PropTypes from "prop-types";
 import cx from "classnames";
 import { useIntl, FormattedMessage } from "react-intl";
 import { Button as ShadcnButton } from "./ui/button";
+import { Dialog, DialogContent, DialogTitle } from "./ui/dialog";
 import { X } from "lucide-react";
 import { pick } from "web-common/utils";
 import BibliographySection from "./bibliographySection";
 import {
   BibliographyMenu,
-  BibliographySidebar,
+  GuideMenu,
   GUIDE_PAGES,
 } from "./bibliography-switcher";
 import CiteTools from "./cite-tools";
@@ -17,7 +18,6 @@ import Confirmation from "./confirmation";
 import CopyCitationDialog from "./copy-citation-dialog";
 import Editor from "./editor";
 import { StatusBar } from "./footer";
-import GuideLinks from "./guide-links";
 import GuidePane from "./guide-pane";
 import Navigation from "./navigation";
 import { AccountButton } from "./account";
@@ -28,6 +28,7 @@ import MultipleItemDialog from "./multiple-items-dialog";
 import Review from "./review";
 import { SiteBar } from "./site/site-bar";
 import StyleInstaller from "./style-installer";
+import StyleSelector from "./style-selector";
 
 const commonFormats = {
   b: (chunks) => <b>{chunks}</b>,
@@ -72,11 +73,20 @@ const ZBib = (props) => {
   // lookup's result shows; a lookup takes the pane over.
   const [guidePage, setGuidePage] = useState(() => {
     const hash = window.location.hash.slice(1);
-    return GUIDE_PAGES.includes(hash) ? hash : null;
+    return GUIDE_PAGES.includes(hash)
+      ? hash
+      : ["examples", "faq"].includes(hash)
+        ? "help"
+        : null;
   });
   // A section within the page to show, like an FAQ answer
   const [guideAnchor, setGuideAnchor] = useState(null);
   const openGuide = useCallback((page, anchor = null) => {
+    // Examples and the FAQ are sections of the help page
+    if (page === "examples" || page === "faq") {
+      anchor = anchor || page;
+      page = "help";
+    }
     setGuidePage(page);
     setGuideAnchor(anchor);
     if (page && window.matchMedia("(max-width: 1023px)").matches) {
@@ -85,7 +95,6 @@ const ZBib = (props) => {
     }
   }, []);
   const closeGuide = useCallback(() => setGuidePage(null), []);
-  const handleAboutClick = useCallback(() => openGuide("about"), [openGuide]);
 
   // Links to the FAQ anywhere in the app ("/faq#where-is-my-bibliography-
   // stored") open it in the pane rather than leaving the app
@@ -132,93 +141,99 @@ const ZBib = (props) => {
     closeGuide();
     document.querySelector(".id-input")?.focus();
   }, [closeGuide]);
-  const handleBibliographyClick = useCallback(() => {
-    document
-      .getElementById("section-bibliography")
-      ?.scrollIntoView({ behavior: "smooth", block: "start" });
-  }, []);
 
   return (
     <div
-      className={cx(
-        className,
-        "flex min-h-dvh w-full flex-col bg-background lg:h-dvh lg:overflow-hidden",
-      )}
+      className={cx(className, "flex min-h-dvh w-full flex-col bg-background")}
     >
       <SiteBar current="https://cite.mickschroeder.com" className="shrink-0" />
-      <header className="sticky top-0 z-30 w-full shrink-0 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80">
-        <Navigation accessory={<AccountButton />}>
-          {!props.isReadOnly && (
-            <CiteTools
-              {...pick(props, [
-                "isTranslating",
-                "onEditorOpen",
-                "onTranslationCancel",
-                "onTranslationRequest",
-                "identifier",
-              ])}
-            />
-          )}
-        </Navigation>
-      </header>
-      {!guidePage && (
-        <GuideLinks
-          onBibliographyClick={handleBibliographyClick}
-          onPageChange={openGuide}
+      <header className="w-full shrink-0 border-b bg-background">
+        <Navigation
+          accessory={
+            <>
+              <GuideMenu guidePage={guidePage} onGuidePageChange={openGuide} />
+              <AccountButton />
+            </>
+          }
         />
-      )}
+      </header>
 
-      <div className="zotero-bib-inner flex min-h-0 flex-1 flex-col lg:flex-row">
-        <h1 className="sr-only">
-          <FormattedMessage
-            id="zbib.brand.title"
-            defaultMessage="Generate free citations and tidy PDF filenames"
-          />
-        </h1>
+      <div className="zotero-bib-inner flex min-h-0 flex-1 flex-col">
+        <div className="mx-auto w-full max-w-4xl px-4 pt-8 sm:pt-12">
+          <p className="text-lg font-medium text-muted-foreground sm:text-2xl">
+            Mick Schroeder&apos;s
+          </p>
+          <h1 className="text-5xl font-extrabold tracking-tighter sm:text-7xl">
+            <FormattedMessage
+              id="zbib.brand.product"
+              defaultMessage="Citation Generator"
+            />
+          </h1>
+          <p className="mt-3 max-w-xl text-base text-muted-foreground sm:text-lg">
+            <FormattedMessage
+              id="zbib.brand.tagline"
+              defaultMessage="Generate free citations and tidy PDF filenames."
+            />
+          </p>
+        </div>
 
-        {(showResult || guidePage) && (
-          <aside
-            aria-label={showResult ? resultLabel : guideLabel}
-            className={cx(
-              "shrink-0 border-b lg:order-last lg:border-b-0 lg:border-l",
-              showResult
-                ? "p-3 sm:p-4 lg:w-[26rem] lg:overflow-y-auto lg:bg-muted/30 xl:w-[30rem]"
-                : "max-h-[75dvh] overflow-hidden lg:max-h-none lg:w-[30rem] xl:w-[36rem]",
-            )}
-          >
-            {showResult ? (
-              <Review
+        <main className="min-w-0 flex-1">
+          {!props.isReadOnly && (
+            <div className="mx-auto w-full max-w-4xl px-4 pb-1 pt-8">
+              <CiteTools
                 {...pick(props, [
                   "isTranslating",
-                  "itemUnderReview",
-                  "onReviewEdit",
-                  "onReviewDelete",
-                  "onReviewDismiss",
-                  "styleHasBibliography",
+                  "onEditorOpen",
+                  "onTranslationCancel",
+                  "onTranslationRequest",
+                  "identifier",
                 ])}
               />
-            ) : (
-              <GuidePane
-                page={guidePage}
-                anchor={guideAnchor}
-                onPageChange={openGuide}
-                onClose={closeGuide}
-                onGetStartedClick={handleGetStarted}
-              />
-            )}
-          </aside>
-        )}
-
-        <BibliographySidebar
-          activeTitle={props.title}
-          activeCount={props.bibliography?.items?.length}
-          citationStyle={props.citationStyle}
-          guidePage={guidePage}
-          onGuidePageChange={openGuide}
-          onRenameActive={props.onTitleChanged}
-        />
-
-        <main className="min-w-0 flex-1 lg:overflow-y-auto">
+              <div className="mt-2 flex items-center gap-3">
+                <StyleSelector
+                  className="w-full sm:w-72"
+                  citationStyle={props.citationStyle ?? ""}
+                  citationStyles={
+                    Array.isArray(props.citationStyles)
+                      ? props.citationStyles
+                      : []
+                  }
+                  onCitationStyleChanged={props.onCitationStyleChanged}
+                />
+                <ShadcnButton
+                  variant="link"
+                  size="sm"
+                  className="ml-auto shrink-0 px-0 text-muted-foreground hover:text-foreground"
+                  onClick={props.onEditorOpen}
+                >
+                  <FormattedMessage
+                    id="zbib.manualEntry"
+                    defaultMessage="Manual entry"
+                  />
+                </ShadcnButton>
+              </div>
+            </div>
+          )}
+          {showResult && (
+            <div className="mx-auto w-full max-w-4xl px-4 pb-2 pt-3">
+              <div
+                role="region"
+                aria-label={resultLabel}
+                className="rounded-lg border bg-muted/30 p-3 sm:p-4"
+              >
+                <Review
+                  {...pick(props, [
+                    "isTranslating",
+                    "itemUnderReview",
+                    "onReviewEdit",
+                    "onReviewDelete",
+                    "onReviewDismiss",
+                    "styleHasBibliography",
+                  ])}
+                />
+              </div>
+            </div>
+          )}
           <BibliographySection
             titleAccessory={
               props.isReadOnly ? null : (
@@ -264,10 +279,32 @@ const ZBib = (props) => {
         </main>
       </div>
 
-      <StatusBar onGuideClick={handleAboutClick} />
+      <StatusBar />
+
+      <Dialog
+        open={Boolean(guidePage)}
+        onOpenChange={(open) => !open && closeGuide()}
+      >
+        <DialogContent
+          showCloseButton={false}
+          aria-describedby={undefined}
+          className="flex h-[min(85dvh,52rem)] max-w-[calc(100%-1rem)] flex-col gap-0 overflow-hidden p-0 sm:max-w-3xl"
+        >
+          <DialogTitle className="sr-only">{guideLabel}</DialogTitle>
+          {guidePage && (
+            <GuidePane
+              page={guidePage}
+              anchor={guideAnchor}
+              onPageChange={openGuide}
+              onClose={closeGuide}
+              onGetStartedClick={handleGetStarted}
+            />
+          )}
+        </DialogContent>
+      </Dialog>
 
       {props.messages.length > 0 && (
-        <div className="pointer-events-none fixed inset-x-0 bottom-10 z-50 flex flex-col items-center gap-2 px-3">
+        <div className="pointer-events-none fixed inset-x-0 bottom-4 z-50 flex flex-col items-center gap-2 px-3">
           {props.messages.map((message) => (
             <div
               key={message.id}
