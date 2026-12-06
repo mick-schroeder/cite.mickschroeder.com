@@ -1,62 +1,18 @@
 import { memo } from "react";
 import { FormattedMessage, useIntl } from "react-intl";
-import {
-  BookOpenText,
-  ExternalLink,
-  HelpCircle,
-  Info,
-  Lightbulb,
-  Menu,
-  MessageSquare,
-} from "lucide-react";
-import { Button as ShadcnButton } from "./ui/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "./ui/dropdown-menu";
 
 type NavigationProps = {
-  onAboutClick: (ev: React.SyntheticEvent) => void;
-  onHelpClick: (ev: React.SyntheticEvent) => void;
-  onFaqClick: (ev: React.SyntheticEvent) => void;
-  onExamplesClick: (ev: React.SyntheticEvent) => void;
-  onAddCitationClick?: (ev: React.SyntheticEvent) => void;
-  onBibliographyClick: (ev: React.SyntheticEvent) => void;
-  /** Shown beside the menu below the large breakpoint (the account button). */
+  /** Shown at the right below the large breakpoint (the account button). */
   accessory?: React.ReactNode;
   /** The cite bar: centred in the bar on large screens, its own row on small ones. */
   children?: React.ReactNode;
 };
 
-const externalLinks = [
-  { href: "https://www.mickschroeder.com", label: "mickschroeder.com" },
-  { href: "https://www.linkedin.com/in/schroedermick/", label: "LinkedIn" },
-  {
-    href: "https://github.com/mick-schroeder/cite.mickschroeder.com",
-    label: "GitHub",
-  },
-];
-
-const Navigation = ({
-  onAboutClick,
-  onHelpClick,
-  onFaqClick,
-  onExamplesClick,
-  onBibliographyClick,
-  accessory,
-  children,
-}: NavigationProps) => {
+const Navigation = ({ accessory, children }: NavigationProps) => {
   const intl = useIntl();
   const navLabel = intl.formatMessage({
     id: "zbib.navLabel",
     defaultMessage: "Site Navigation",
-  });
-  const menuLabel = intl.formatMessage({
-    id: "zbib.nav.menu",
-    defaultMessage: "Menu",
   });
 
   return (
@@ -102,52 +58,6 @@ const Navigation = ({
         className={`flex shrink-0 items-center gap-1 lg:hidden ${children ? "" : "ml-auto"}`}
       >
         {accessory}
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <ShadcnButton
-              variant="ghost"
-              size="icon"
-              className="text-muted-foreground hover:text-foreground"
-              aria-label={menuLabel}
-            >
-              <Menu className="size-5" aria-hidden="true" />
-            </ShadcnButton>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-56">
-            <DropdownMenuItem onClick={onBibliographyClick}>
-              <BookOpenText className="size-4" aria-hidden="true" />
-              <FormattedMessage
-                id="zbib.bibliography"
-                defaultMessage="Bibliography"
-              />
-            </DropdownMenuItem>
-            <DropdownMenuItem onClick={onExamplesClick}>
-              <Lightbulb className="size-4" aria-hidden="true" />
-              <FormattedMessage id="zbib.examples" defaultMessage="Examples" />
-            </DropdownMenuItem>
-            <DropdownMenuItem onClick={onAboutClick}>
-              <Info className="size-4" aria-hidden="true" />
-              <FormattedMessage id="zbib.about" defaultMessage="About" />
-            </DropdownMenuItem>
-            <DropdownMenuItem onClick={onHelpClick}>
-              <HelpCircle className="size-4" aria-hidden="true" />
-              <FormattedMessage id="zbib.help" defaultMessage="Help" />
-            </DropdownMenuItem>
-            <DropdownMenuItem onClick={onFaqClick}>
-              <MessageSquare className="size-4" aria-hidden="true" />
-              <FormattedMessage id="zbib.faq" defaultMessage="FAQ" />
-            </DropdownMenuItem>
-            <DropdownMenuSeparator />
-            {externalLinks.map(({ href, label }) => (
-              <DropdownMenuItem key={href} asChild>
-                <a href={href} target="_blank" rel="noopener noreferrer">
-                  <ExternalLink className="size-4" aria-hidden="true" />
-                  {label}
-                </a>
-              </DropdownMenuItem>
-            ))}
-          </DropdownMenuContent>
-        </DropdownMenu>
       </div>
     </nav>
   );

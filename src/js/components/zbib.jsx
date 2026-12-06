@@ -17,6 +17,7 @@ import Confirmation from "./confirmation";
 import CopyCitationDialog from "./copy-citation-dialog";
 import Editor from "./editor";
 import { StatusBar } from "./footer";
+import GuideLinks from "./guide-links";
 import GuidePane from "./guide-pane";
 import Navigation from "./navigation";
 import { AccountButton } from "./account";
@@ -25,6 +26,7 @@ import Modal from "./modal";
 import MultipleChoiceDialog from "./multiple-choice-dialog";
 import MultipleItemDialog from "./multiple-items-dialog";
 import Review from "./review";
+import { SiteBar } from "./site/site-bar";
 import StyleInstaller from "./style-installer";
 
 const commonFormats = {
@@ -83,13 +85,7 @@ const ZBib = (props) => {
     }
   }, []);
   const closeGuide = useCallback(() => setGuidePage(null), []);
-  const handleExamplesClick = useCallback(
-    () => openGuide("examples"),
-    [openGuide],
-  );
   const handleAboutClick = useCallback(() => openGuide("about"), [openGuide]);
-  const handleHelpClick = useCallback(() => openGuide("help"), [openGuide]);
-  const handleFaqClick = useCallback(() => openGuide("faq"), [openGuide]);
 
   // Links to the FAQ anywhere in the app ("/faq#where-is-my-bibliography-
   // stored") open it in the pane rather than leaving the app
@@ -149,15 +145,9 @@ const ZBib = (props) => {
         "flex min-h-dvh w-full flex-col bg-background lg:h-dvh lg:overflow-hidden",
       )}
     >
+      <SiteBar current="https://cite.mickschroeder.com" className="shrink-0" />
       <header className="sticky top-0 z-30 w-full shrink-0 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80">
-        <Navigation
-          onAboutClick={handleAboutClick}
-          onHelpClick={handleHelpClick}
-          onFaqClick={handleFaqClick}
-          onExamplesClick={handleExamplesClick}
-          onBibliographyClick={handleBibliographyClick}
-          accessory={<AccountButton />}
-        >
+        <Navigation accessory={<AccountButton />}>
           {!props.isReadOnly && (
             <CiteTools
               {...pick(props, [
@@ -171,6 +161,12 @@ const ZBib = (props) => {
           )}
         </Navigation>
       </header>
+      {!guidePage && (
+        <GuideLinks
+          onBibliographyClick={handleBibliographyClick}
+          onPageChange={openGuide}
+        />
+      )}
 
       <div className="zotero-bib-inner flex min-h-0 flex-1 flex-col lg:flex-row">
         <h1 className="sr-only">

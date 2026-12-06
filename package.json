@@ -35,7 +35,7 @@
     "devel:static": "nodemon -q -w src/static --ext '.' --exec 'npm run build:static'",
     "develop": "npm run start",
     "dev": "npm run develop",
-    "start": "mkdir -p build/static && run-p \"build:fetch-citeproc\" \"build:collect-locale\" \"build:locales\" \"build:styles-json\" && run-p \"devel -s {@}\" \"serve -s {@}\"",
+    "start": "mkdir -p build/static && run-p \"build:fetch-citeproc\" \"build:collect-locale\" \"build:locales\" \"build:styles-json\" \"build:root-assets\" && run-p \"devel -s {@}\" \"serve -s {@}\"",
     "stylelint": "stylelint \"src/scss/**/*.scss\" --allow-empty-input",
     "eslint": "eslint \"src/js/**/*.+(js|jsx)\"",
     "typecheck": "tsc --noEmit",

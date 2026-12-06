@@ -1,6 +1,9 @@
 import "./wdyr";
+import { createElement } from "react";
+import { createRoot } from "react-dom/client";
 import SmoothScroll from "smooth-scroll";
 import ZoteroBibComponent from "./bib-component";
+import { SiteBar } from "./components/site/site-bar";
 
 // required for Safari 10.1
 import "@formatjs/intl-getcanonicallocales/polyfill.js";
@@ -18,4 +21,10 @@ if (targetDom) {
   ZoteroBibComponent.init(targetDom, config);
 } else {
   new SmoothScroll('main.faq a[href*="#"]', { offset: 16 });
+  const siteBar = document.getElementById("site-bar");
+  if (siteBar) {
+    createRoot(siteBar).render(
+      createElement(SiteBar, { current: "https://cite.mickschroeder.com" }),
+    );
+  }
 }

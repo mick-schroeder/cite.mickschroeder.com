@@ -1,4 +1,4 @@
-// Mick Schroeder's sites, for the footer links between them. Each site keeps
+// Mick Schroeder's sites, for the top bar and footer links between them. Each site keeps
 // its own copy; privacy and terms are the shared pages on www.mickschroeder.com.
 
 export const OWNER = {
@@ -8,14 +8,37 @@ export const OWNER = {
   terms: "https://www.mickschroeder.com/terms/",
 }
 
-/** Every site, in the order the network links show them. */
-export const NETWORK = [
-  { name: "Mick Schroeder", url: "https://www.mickschroeder.com/" },
-  { name: "News Shuffle", url: "https://news.mickschroeder.com/" },
-  { name: "Best Pictures", url: "https://movies.mickschroeder.com/" },
-  { name: "Citation Generator", url: "https://cite.mickschroeder.com/" },
+interface Site {
+  name: string
+  url: string
+  /** The main site has none: it shows the logo instead. */
+  icon?: string
+  /** A dark icon, lightened while grey so it stays readable. */
+  dark?: boolean
+}
+
+/** Every site, in the order the top bar and footer show them. */
+export const NETWORK: Site[] = [
+  { name: "mick schroeder", url: "https://www.mickschroeder.com/" },
   {
-    name: "Potato Game",
-    url: "https://apps.apple.com/us/app/potato-game/id6477922776",
+    name: "news",
+    url: "https://news.mickschroeder.com/",
+    icon: "/site-icons/news.svg",
+  },
+  {
+    name: "movies",
+    url: "https://movies.mickschroeder.com/",
+    icon: "/site-icons/movies.svg",
+  },
+  {
+    name: "cite",
+    url: "https://cite.mickschroeder.com/",
+    icon: "/site-icons/cite.svg",
+  },
+  {
+    name: "potato game",
+    url: "https://potatogame.mickschroeder.com/",
+    icon: "/site-icons/potatogame.svg",
+    dark: true,
   },
 ]

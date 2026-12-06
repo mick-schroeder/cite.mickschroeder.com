@@ -8,6 +8,8 @@ import { SiteNetwork } from "./site-network"
 interface Props {
   /** The page's origin, marked as current in the site links. */
   current?: string | undefined
+  /** Where the current site's link goes, when not its root (e.g. a translated home page). */
+  home?: string | undefined
   /** The year the site started, shown as "2021–2026". */
   since?: number
   /** The privacy policy; the one on mickschroeder.com, which covers every site, by default. */
@@ -35,6 +37,7 @@ const link =
 
 export function SiteFooter({
   current,
+  home,
   since,
   privacy = OWNER.privacy,
   terms = OWNER.terms,
@@ -51,7 +54,12 @@ export function SiteFooter({
       className={`flex flex-col gap-4 border-t py-8 text-xs text-muted-foreground ${center ? "items-center text-center" : ""} ${className}`}
     >
       {children}
-      <SiteNetwork current={current} label={labels.network} />
+      <SiteNetwork
+        current={current}
+        home={home}
+        label={labels.network}
+        center={center}
+      />
       <p
         className={`flex flex-wrap items-center gap-x-4 gap-y-1 ${center ? "justify-center" : ""}`}
       >
