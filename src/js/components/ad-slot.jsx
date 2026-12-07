@@ -3,8 +3,7 @@ import { FormattedMessage } from "react-intl";
 
 const isLocal = ["localhost", "127.0.0.1"].includes(window.location.hostname);
 
-// The page's one ad besides the side rails: the "Citation Generator" display
-// unit in AdSense. A set size, so nothing moves when it loads; gone if Google
+// The page's one ad: the "Citation Generator" display unit in AdSense. A set size, so nothing moves when it loads; gone if Google
 // has no ad to show.
 const AdSlot = () => {
   const requested = useRef(false);

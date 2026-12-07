@@ -44,11 +44,11 @@
     <meta name="color-scheme" content="dark" />
     <meta name="theme-color" content="#000000" />
   </head>
-  <body class="min-h-screen bg-background text-foreground">
+  <body class="min-h-screen bg-background text-foreground antialiased">
     <!-- Links between the sites, filled in by main.js; the height saves their place -->
     <div id="site-bar" class="min-h-[41px]"></div>
 
-    <div class="page-column">
+    <div class="flex min-h-dvh w-full flex-col">
       <header class="flex min-h-[3.25rem] items-center px-4 py-3 sm:px-6">
         <a href="/" class="text-lg font-bold tracking-tight">
           Mick Schroeder’s Citation Generator
@@ -57,7 +57,7 @@
 
       <main class="faq px-4 pt-8 sm:px-6 sm:pt-12">
         <h1
-          class="text-[clamp(3.25rem,11vw,6rem)] font-extrabold leading-[0.82] tracking-[-0.055em]"
+          class="text-[clamp(3.25rem,11.5vw,11rem)] font-extrabold leading-[0.82] tracking-[-0.055em]"
         >
           FAQ
         </h1>

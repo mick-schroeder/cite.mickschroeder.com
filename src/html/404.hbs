@@ -1,0 +1,46 @@
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Not found — Mick Schroeder's Citation Generator</title>
+    <meta name="robots" content="noindex" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="stylesheet" type="text/css" href="/static/tailwind.css" />
+    <link rel="icon" href="/static/icons/icon.svg" type="image/svg+xml" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#000000" />
+  </head>
+  <body class="min-h-screen bg-background text-foreground antialiased">
+    <!-- Links between the sites, filled in by main.js; the height saves their place -->
+    <div id="site-bar" class="min-h-[41px]"></div>
+
+    <div class="flex min-h-dvh w-full flex-col">
+      <header class="flex min-h-[3.25rem] items-center px-4 py-3 sm:px-6">
+        <a href="/" class="text-lg font-bold tracking-tight">
+          Mick Schroeder’s Citation Generator
+        </a>
+      </header>
+
+      <!-- Same markup as site-title.tsx -->
+      <main class="flex-1 px-4 pt-8 sm:px-6 sm:pt-12">
+        <h1
+          class="text-[clamp(3.25rem,11.5vw,11rem)] font-extrabold leading-[0.82] tracking-[-0.055em]"
+        >
+          Not found
+        </h1>
+        <p
+          class="mt-6 max-w-4xl text-balance text-xl font-medium text-muted-foreground sm:text-2xl"
+        >
+          There’s no page here.
+          <a href="/" class="underline hover:text-foreground">
+            Go to the citation generator
+          </a>
+        </p>
+      </main>
+
+      <!-- The shared footer, filled in by main.js -->
+      <div id="site-footer"></div>
+    </div>
+
+    <script src="/static/main.js"></script>
+  </body>
+</html>

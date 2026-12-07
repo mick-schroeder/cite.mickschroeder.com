@@ -2,7 +2,13 @@
   "name": "cite-mickschroeder-com",
   "main": "worker/index.js",
   "compatibility_date": "2026-12-01",
-  "assets": { "directory": "./build", "binding": "ASSETS" },
+  // Accounts and sync (/api) always reach the Worker, never the 404 page
+  "assets": {
+    "directory": "./build",
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/api/*"],
+  },
   "routes": [{ "pattern": "cite.mickschroeder.com", "custom_domain": true }],
   "d1_databases": [{ "binding": "DB", "database_name": "cite-mickschroeder-com" }],
   "observability": {

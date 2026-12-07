@@ -75,5 +75,5 @@ const buildPage = async (pageName) => {
 (async () => {
   const dstDir = path.join(__dirname, "..", "build");
   await fs.ensureDir(dstDir);
-  await Promise.all([buildPage("index"), buildFaqPage()]);
+  await Promise.all([buildPage("index"), buildPage("404"), buildFaqPage()]);
 })();

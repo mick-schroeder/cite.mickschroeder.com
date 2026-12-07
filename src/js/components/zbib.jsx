@@ -28,6 +28,7 @@ import MultipleChoiceDialog from "./multiple-choice-dialog";
 import MultipleItemDialog from "./multiple-items-dialog";
 import Review from "./review";
 import { SiteBar } from "./site/site-bar";
+import { SiteTitle } from "./site/site-title";
 import StyleInstaller from "./style-installer";
 import StyleSelector from "./style-selector";
 
@@ -148,7 +149,7 @@ const ZBib = (props) => {
       className={cx(className, "flex min-h-dvh w-full flex-col bg-background")}
     >
       <SiteBar current="https://cite.mickschroeder.com" className="shrink-0" />
-      <div className="page-column" google-side-rail-overlap="false">
+      <div className="flex min-h-dvh w-full flex-col">
         <header className="w-full shrink-0">
           <Navigation
             accessory={
@@ -164,22 +165,21 @@ const ZBib = (props) => {
         </header>
 
         <div className="zotero-bib-inner flex min-h-0 flex-1 flex-col">
-          <div className="px-4 pt-8 sm:px-6 sm:pt-12">
-            <h1 className="text-[clamp(3.25rem,11vw,6rem)] font-extrabold leading-[0.82] tracking-[-0.055em] min-[1200px]:text-[min(6rem,7vw)]">
-              <span className="mb-[0.3em] block text-[clamp(1.5rem,4vw,2.25rem)] font-bold leading-none tracking-[-0.03em]">
-                Mick Schroeder’s
-              </span>{" "}
-              <FormattedMessage
-                id="zbib.brand.product"
-                defaultMessage="Citation Generator"
-              />
-            </h1>
-            <p className="mt-4 text-balance text-xl font-medium text-muted-foreground sm:text-2xl">
-              <FormattedMessage
-                id="zbib.brand.tagline"
-                defaultMessage="Generate free citations and tidy PDF filenames."
-              />
-            </p>
+          <div className="px-4 sm:px-6">
+            <SiteTitle
+              title={
+                <FormattedMessage
+                  id="zbib.brand.product"
+                  defaultMessage="Citation Generator"
+                />
+              }
+              description={
+                <FormattedMessage
+                  id="zbib.brand.tagline"
+                  defaultMessage="Generate free citations and tidy PDF filenames."
+                />
+              }
+            />
           </div>
 
           <main className="min-w-0 flex-1">

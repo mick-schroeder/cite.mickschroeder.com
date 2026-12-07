@@ -21,7 +21,10 @@
       property="og:description"
       content="Free citation generator: paste a link, DOI, PMID, ISBN or title for a formatted citation in AMA, APA, MLA and more, then build your bibliography."
     />
-    <meta property="og:site_name" content="cite.mickschroeder.com" />
+    <meta
+      property="og:site_name"
+      content="Mick Schroeder's Citation Generator"
+    />
     <meta name="author" content="Mick Schroeder, LLC" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black" />
@@ -57,10 +60,9 @@
     />
     <meta name="color-scheme" content="dark" />
     <meta name="theme-color" content="#000000" />
-    <!-- Google AdSense. defer, not async: it measures the space for side rail ads
-         once, so it has to run after the stylesheet and .page-column are in place -->
+    <!-- Google AdSense; the ad itself is in ad-slot.jsx -->
     <script
-      defer
+      async
       src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6344797609391119"
       crossorigin="anonymous"
     ></script>
@@ -68,27 +70,27 @@
       {{{json jsonLd}}}
     </script>
   </head>
-  <body google-side-rail-overlap="true">
+  <body class="antialiased">
     <main id="zotero-bib">
-      <!-- Shown until the app renders: holds the column's place, so ads that load
-           first stay beside it, and gives crawlers that don't run scripts the
-           heading. Same markup as zbib.jsx, below the site bar and header. -->
+      <!-- Shown until the app renders: holds the heading's place, and gives
+           crawlers that don't run scripts something to read. Same markup as
+           site-title.tsx, below the site bar and header. -->
       <div class="min-h-[41px] border-b"></div>
-      <div class="page-column" google-side-rail-overlap="false">
+      <div class="flex min-h-dvh w-full flex-col">
         <div class="min-h-[3.25rem]"></div>
         <div class="px-4 pt-8 sm:px-6 sm:pt-12">
           <h1
-            class="text-[clamp(3.25rem,11vw,6rem)] font-extrabold leading-[0.82] tracking-[-0.055em] min-[1200px]:text-[min(6rem,7vw)]"
+            class="text-[clamp(3.25rem,11.5vw,11rem)] font-extrabold leading-[0.82] tracking-[-0.055em]"
           >
             <span
-              class="mb-[0.3em] block text-[clamp(1.5rem,4vw,2.25rem)] font-bold leading-none tracking-[-0.03em]"
+              class="mb-[0.3em] block text-[clamp(1.5rem,4vw,3.25rem)] font-bold leading-none tracking-[-0.03em]"
             >
               Mick Schroeder’s
             </span>
             Citation Generator
           </h1>
           <p
-            class="mt-4 text-balance text-xl font-medium text-muted-foreground sm:text-2xl"
+            class="mt-6 max-w-4xl text-balance text-xl font-medium text-muted-foreground sm:text-2xl"
           >
             Generate free citations and tidy PDF filenames.
           </p>

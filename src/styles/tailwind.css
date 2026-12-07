@@ -87,21 +87,6 @@
 }
 
 @layer components {
-  /* Everything below the links between sites sits in one centred column, with
-     the space beside it kept for AdSense's side rail ads. They show on windows
-     at least 1200px wide with 175px free on each side, over anything outside
-     the column. google-side-rail-overlap="false" on the column keeps them off
-     it; "true" on <body> lets them use the rest. */
-  .page-column {
-    @apply mx-auto flex min-h-dvh w-full max-w-4xl flex-col;
-  }
-  @media (min-width: 1200px) {
-    .page-column {
-      width: calc(100vw - 27rem);
-      padding-inline: 0.5rem;
-    }
-  }
-
   /* Link styling within section h3 without CSS nesting (keeps Tailwind/PostCSS happy) */
   section h3 .link {
     color: var(--primary);

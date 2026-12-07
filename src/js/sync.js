@@ -284,7 +284,9 @@ const push = async () => {
         e instanceof HttpError &&
         e.status >= 400 &&
         e.status < 500 &&
-        e.status !== 401
+        e.status !== 401 &&
+        // Cloudflare's rate limit: nothing wrong with this one, so try later
+        e.status !== 429
       ) {
         // This one can't be saved as it is (too large, or over the limit);
         // the others still can
