@@ -1,7 +1,6 @@
 import * as path from "path";
 import babel from "@rollup/plugin-babel";
 import commonjs from "@rollup/plugin-commonjs";
-import filesize from "rollup-plugin-filesize";
 import json from "@rollup/plugin-json";
 import replace from "@rollup/plugin-replace";
 import resolve from "@rollup/plugin-node-resolve";
@@ -62,7 +61,6 @@ const config = {
         "babel",
         "sizes",
         "visualizer",
-        "filesize",
       ],
     }),
     resolve({
@@ -97,7 +95,6 @@ const config = {
       ],
       babelHelpers: "bundled",
     }),
-    filesize({ showMinifiedSize: false, showGzippedSize: !!process.env.DEBUG }),
   ],
 };
 
@@ -107,10 +104,8 @@ const commonAliases = [
 
 if (process.env.DEBUG) {
   config.plugins.splice(0, 0, alias({ entries: commonAliases }));
-  config.plugins.splice(-1, 0, sizes());
-  config.plugins.splice(
-    -1,
-    0,
+  config.plugins.push(
+    sizes(),
     visualizer({
       filename: `visualizer/${new Date().toJSON().slice(0, 10)}.html`,
     }),
