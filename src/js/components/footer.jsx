@@ -1,4 +1,4 @@
-import { memo } from "react";
+import { memo, useEffect, useState } from "react";
 import { SiteFooter } from "./site/site-footer";
 
 // The shared Mick Schroeder footer; privacy and terms live on www.mickschroeder.com.
@@ -24,13 +24,40 @@ const Footer = () => (
 
 export default memo(Footer);
 
-// Reopens Google's consent message.
-const openPrivacyChoices = () => {
+const onGoogleConsent = (callback) => {
   window.googlefc = window.googlefc || {};
   window.googlefc.callbackQueue = window.googlefc.callbackQueue || [];
-  window.googlefc.callbackQueue.push(() =>
-    window.googlefc.showRevocationMessage?.(),
-  );
+  window.googlefc.callbackQueue.push(callback);
+};
+
+// Reopens Google's consent message. Shown only where there is one to reopen: EU
+// rules apply to the visitor, and no ad blocker stopped Google's script. Never
+// on the FAQ, which doesn't load AdSense.
+const PrivacyChoices = () => {
+  const [available, setAvailable] = useState(false);
+
+  useEffect(() => {
+    onGoogleConsent({
+      CONSENT_API_READY: () =>
+        window.__tcfapi?.("addEventListener", 2, (data, success) => {
+          if (success && data.gdprApplies) {
+            setAvailable(true);
+          }
+        }),
+    });
+  }, []);
+
+  return available ? (
+    <button
+      type="button"
+      className="w-fit underline hover:text-foreground"
+      onClick={() =>
+        onGoogleConsent(() => window.googlefc.showRevocationMessage?.())
+      }
+    >
+      Privacy and cookie settings
+    </button>
+  ) : null;
 };
 
 // The page footer: the shared Mick Schroeder footer, like the other sites. The
@@ -46,16 +73,7 @@ export const StatusBar = memo(() => (
         Forked from ZoteroBib © 2018 Corporation for Digital Scholarship.
         Licensed under the GNU AGPL.
       </p>
-      {/* Only on pages that load AdSense; the FAQ doesn't */}
-      {document.querySelector("script[src*='adsbygoogle']") && (
-        <button
-          type="button"
-          className="w-fit underline hover:text-foreground"
-          onClick={openPrivacyChoices}
-        >
-          Privacy and cookie settings
-        </button>
-      )}
+      <PrivacyChoices />
     </SiteFooter>
   </div>
 ));

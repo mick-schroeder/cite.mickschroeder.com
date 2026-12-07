@@ -66,6 +66,21 @@
       src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6344797609391119"
       crossorigin="anonymous"
     ></script>
+    <!-- Inline: AdSense doesn't support sizes set in a stylesheet file -->
+    <style>
+      .page-ad {
+        display: inline-block;
+        width: 320px;
+        max-width: 100%;
+        height: 100px;
+      }
+      @media (min-width: 768px) {
+        .page-ad {
+          width: 728px;
+          height: 90px;
+        }
+      }
+    </style>
     <script type="application/ld+json">
       {{{json jsonLd}}}
     </script>
