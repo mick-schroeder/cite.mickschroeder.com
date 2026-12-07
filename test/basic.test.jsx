@@ -79,11 +79,11 @@ describe('Basic UI', () => {
 		expect(screen.getByRole('button', { name: 'Export' })).toBeInTheDocument();
 		expect(screen.getByRole('button', { name: 'Share' })).toBeInTheDocument();
 		expect(screen.getByRole('button', { name: 'Delete bibliography' })).toBeInTheDocument();
-		// The sidebar: bibliographies, the guide, and site links
+		// The sidebar: bibliographies and site links
 		expect(screen.getByRole('list', { name: 'Bibliographies' })).toBeInTheDocument();
 		expect(screen.getAllByRole('button', { name: 'New bibliography' }).length).toBeGreaterThan(0);
-		expect(screen.getByRole('button', { name: 'Help' })).toBeInTheDocument();
-		expect(screen.getByRole('link', { name: 'FAQ' })).toBeInTheDocument();
+		expect(screen.getByRole('link', { name: 'About' })).toBeInTheDocument();
+		expect(screen.getByRole('link', { name: 'Help' })).toBeInTheDocument();
 		expect(screen.getByRole('link', { name: 'Privacy' })).toBeInTheDocument();
 	});
 

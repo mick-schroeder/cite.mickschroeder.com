@@ -3,7 +3,7 @@
 @tailwind utilities;
 
 @layer base {
-  /* Only devices without Helvetica download it, like the other sites */
+  /* Only devices without Helvetica Neue download it, like the other sites */
   @font-face {
     font-family: "Inter Tight";
     src: url("/static/fonts/inter-tight.woff2") format("woff2");

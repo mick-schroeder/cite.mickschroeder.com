@@ -30,8 +30,6 @@ import {
   subscribe,
 } from "../bibliographies";
 
-export const GUIDE_PAGES = ["help", "about"];
-
 export const EXTERNAL_LINKS = [
   { href: "https://www.mickschroeder.com", label: "mickschroeder.com" },
   { href: "https://www.linkedin.com/in/schroedermick/", label: "LinkedIn" },
@@ -186,10 +184,6 @@ const useLabels = () => {
       deleteConfirm: intl.formatMessage({
         id: "zbib.bibliographies.deleteConfirm",
         defaultMessage: "Delete",
-      }),
-      guideLabel: intl.formatMessage({
-        id: "zbib.guide.title",
-        defaultMessage: "Guide",
       }),
       copyOf: (title) =>
         intl.formatMessage(
@@ -352,22 +346,4 @@ BibliographyMenuComponent.propTypes = {
   citationStyle: PropTypes.string,
 };
 
-// The single Help link in the header; the guide dialog also holds About
-const GuideMenuComponent = ({ guidePage, onGuidePageChange }) => (
-  <ShadcnButton
-    variant="link"
-    size="sm"
-    className="h-7 px-0 font-normal text-muted-foreground hover:text-foreground hover:no-underline"
-    onClick={() => onGuidePageChange(guidePage ? null : "help")}
-  >
-    <FormattedMessage id="zbib.help" defaultMessage="Help" />
-  </ShadcnButton>
-);
-
-GuideMenuComponent.propTypes = {
-  guidePage: PropTypes.oneOf(GUIDE_PAGES),
-  onGuidePageChange: PropTypes.func.isRequired,
-};
-
-export const GuideMenu = memo(GuideMenuComponent);
 export const BibliographyMenu = memo(BibliographyMenuComponent);

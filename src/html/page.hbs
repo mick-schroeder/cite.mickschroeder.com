@@ -1,12 +1,9 @@
 <html lang="en" class="dark">
   <head>
     <meta charset="UTF-8" />
-    <title>FAQ — Mick Schroeder's Citation Generator</title>
-    <meta
-      name="description"
-      content="How Mick Schroeder's free citation generator works: supported styles, where your bibliography is stored, privacy, and fixing problems."
-    />
-    <link rel="canonical" href="https://cite.mickschroeder.com/faq" />
+    <title>{{title}} — Mick Schroeder's Citation Generator</title>
+    <meta name="description" content="{{description}}" />
+    <link rel="canonical" href="https://cite.mickschroeder.com/{{name}}" />
     <meta property="og:type" content="website" />
     <meta
       property="og:site_name"
@@ -14,13 +11,10 @@
     />
     <meta
       property="og:title"
-      content="FAQ — Mick Schroeder's Citation Generator"
+      content="{{title}} — Mick Schroeder's Citation Generator"
     />
-    <meta
-      property="og:description"
-      content="How Mick Schroeder's free citation generator works: supported styles, where your bibliography is stored, privacy, and fixing problems."
-    />
-    <meta property="og:url" content="https://cite.mickschroeder.com/faq" />
+    <meta property="og:description" content="{{description}}" />
+    <meta property="og:url" content="https://cite.mickschroeder.com/{{name}}" />
     <meta
       property="og:image"
       content="https://cite.mickschroeder.com/static/images/schroeder-cite-card.png"
@@ -40,22 +34,32 @@
     <div id="site-bar" class="min-h-[41px]"></div>
 
     <div class="flex min-h-dvh w-full flex-col">
-      <header class="flex min-h-[3.25rem] items-center px-4 py-3 sm:px-6">
-        <a href="/" class="text-lg font-bold tracking-tight">
-          Mick Schroeder’s Citation Generator
-        </a>
-      </header>
+      {{{header}}}
 
-      <main class="faq px-4 pt-8 sm:px-6 sm:pt-12">
+      <main class="page px-4 pt-8 sm:px-6 sm:pt-12">
         <h1
           class="text-[clamp(3.25rem,11.5vw,11rem)] font-extrabold leading-[0.82] tracking-[-0.055em]"
         >
-          FAQ
+          {{title}}
         </h1>
+        <p
+          class="mt-6 max-w-4xl text-balance text-xl font-medium text-muted-foreground sm:text-2xl"
+        >
+          {{intro}}
+        </p>
+        {{#if email}}
+          <!-- Same markup as site-email.tsx on the other sites -->
+          <a
+            href="mailto:{{email}}?subject=Citation%20Generator"
+            class="mt-6 inline-block text-xl font-bold tracking-tight hover:text-primary min-[360px]:text-2xl sm:text-4xl"
+          >
+            {{email}}
+          </a>
+        {{/if}}
         <article
           class="prose prose-stone mt-10 dark:prose-invert prose-headings:scroll-mt-24 prose-h2:tracking-tight prose-a:underline-offset-2 hover:prose-a:text-primary [&_.anchor-link]:hidden"
         >
-          {{{faq}}}
+          {{{content}}}
         </article>
       </main>
 

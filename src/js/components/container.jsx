@@ -1050,30 +1050,6 @@ const BibWebContainer = (props) => {
     document.querySelector(".id-input").focus();
   }, []);
 
-  const handleHelpClick = useCallback((ev) => {
-    const target = document.querySelector("#help");
-    new SmoothScroll().animateScroll(target, ev.currentTarget, {
-      speed: 1000,
-      speedAsDuration: true,
-      offset: calcOffset(),
-    });
-  }, []);
-  const handleAboutClick = useCallback((ev) => {
-    const target = document.querySelector("#about");
-    new SmoothScroll().animateScroll(target, ev.currentTarget, {
-      speed: 1000,
-      speedAsDuration: true,
-      offset: calcOffset(),
-    });
-  }, []);
-  const handleExamplesClick = useCallback((ev) => {
-    const target = document.querySelector("#examples");
-    new SmoothScroll().animateScroll(target, ev.currentTarget, {
-      speed: 1000,
-      speedAsDuration: true,
-      offset: calcOffset(),
-    });
-  }, []);
   const handleBibliographyClick = useCallback((ev) => {
     const target = document.querySelector("#section-bibliography");
     new SmoothScroll().animateScroll(target, ev.currentTarget, {
@@ -1224,7 +1200,6 @@ const BibWebContainer = (props) => {
     setIsPrintMode(false);
   }, []);
 
-  // The layout opens the guide at "About"; here we only retire the welcome message
   const handleReadMoreClick = useCallback(() => {
     dispatch({ type: CLEAR_MESSAGE, kind: "WELCOME_MESSAGE" });
   }, []);
@@ -1890,9 +1865,6 @@ const BibWebContainer = (props) => {
       onStyleInstallerDelete={handleStyleInstallerDelete}
       onStyleInstallerSelect={handleStyleInstallerSelect}
       onTitleChanged={handleTitleChange}
-      onHelpClick={handleHelpClick}
-      onAboutClick={handleAboutClick}
-      onExamplesClick={handleExamplesClick}
       onAddCitationClick={handleAddCitationClick}
       onBibliographyClick={handleBibliographyClick}
       onCancelPrintMode={handleCancelPrintMode}

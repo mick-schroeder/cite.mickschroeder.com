@@ -44,8 +44,12 @@ const handler = (req, resp) => {
     const page = req.url.startsWith("/terms") ? "terms" : "privacy-policy";
     resp.writeHead(301, { Location: `https://www.mickschroeder.com/${page}/` });
     resp.end();
-  } else if (req.url == "/faq") {
-    fs.readFile(path.join(__dirname, "..", "build", "faq.html"), (err, buf) => {
+  } else if (/^\/faq(\/|\.html)?$/.test(req.url)) {
+    resp.writeHead(301, { Location: "/help" });
+    resp.end();
+  } else if (/^\/(about|help)$/.test(req.url)) {
+    const file = path.join(__dirname, "..", "build", `${req.url}.html`);
+    fs.readFile(file, (err, buf) => {
       resp.setHeader("Content-Type", "text/html");
       resp.end(buf);
     });

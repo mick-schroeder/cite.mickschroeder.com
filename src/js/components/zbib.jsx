@@ -1,25 +1,19 @@
-import { Fragment, memo, useCallback, useEffect, useState } from "react";
+import { Fragment, memo } from "react";
 import PropTypes from "prop-types";
 import cx from "classnames";
 import { useIntl, FormattedMessage } from "react-intl";
 import { Button as ShadcnButton } from "./ui/button";
-import { Dialog, DialogContent, DialogTitle } from "./ui/dialog";
 import { X } from "lucide-react";
 import { pick } from "web-common/utils";
 import AdSlot from "./ad-slot";
 import BibliographySection from "./bibliographySection";
-import {
-  BibliographyMenu,
-  GuideMenu,
-  GUIDE_PAGES,
-} from "./bibliography-switcher";
+import { BibliographyMenu } from "./bibliography-switcher";
 import CiteTools from "./cite-tools";
 import ConfirmAddDialog from "./confirm-add-dialog";
 import Confirmation from "./confirmation";
 import CopyCitationDialog from "./copy-citation-dialog";
 import Editor from "./editor";
 import { StatusBar } from "./footer";
-import GuidePane from "./guide-pane";
 import Navigation from "./navigation";
 import { AccountButton } from "./account";
 import Message from "./message";
@@ -57,10 +51,6 @@ const ZBib = (props) => {
     id: "zbib.review.title",
     defaultMessage: "Result",
   });
-  const guideLabel = intl.formatMessage({
-    id: "zbib.guide.title",
-    defaultMessage: "Guide",
-  });
   const className = {
     "zotero-bib-container": true,
     "read-only": props.isReadOnly,
@@ -71,79 +61,6 @@ const ZBib = (props) => {
   const showResult =
     !props.isReadOnly && (props.isTranslating || props.itemUnderReview);
 
-  // Examples, about and help open in the detail pane on the right, where a
-  // lookup's result shows; a lookup takes the pane over.
-  const [guidePage, setGuidePage] = useState(() => {
-    const hash = window.location.hash.slice(1);
-    return GUIDE_PAGES.includes(hash)
-      ? hash
-      : ["examples", "faq"].includes(hash)
-        ? "help"
-        : null;
-  });
-  // A section within the page to show, like an FAQ answer
-  const [guideAnchor, setGuideAnchor] = useState(null);
-  const openGuide = useCallback((page, anchor = null) => {
-    // Examples and the FAQ are sections of the help page
-    if (page === "examples" || page === "faq") {
-      anchor = anchor || page;
-      page = "help";
-    }
-    setGuidePage(page);
-    setGuideAnchor(anchor);
-    if (page && window.matchMedia("(max-width: 1023px)").matches) {
-      // Below the large breakpoint the pane sits above the bibliography
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }
-  }, []);
-  const closeGuide = useCallback(() => setGuidePage(null), []);
-
-  // Links to the FAQ anywhere in the app ("/faq#where-is-my-bibliography-
-  // stored") open it in the pane rather than leaving the app
-  useEffect(() => {
-    const handleClick = (ev) => {
-      const link = ev.target.closest?.("a[href]");
-      if (
-        !link ||
-        ev.defaultPrevented ||
-        ev.button !== 0 ||
-        ev.metaKey ||
-        ev.ctrlKey ||
-        ev.shiftKey ||
-        link.target === "_blank"
-      ) {
-        return;
-      }
-      const url = new URL(link.href, window.location.href);
-      if (
-        url.origin === window.location.origin &&
-        /^\/faq(\.html)?\/?$/.test(url.pathname)
-      ) {
-        ev.preventDefault();
-        openGuide("faq", url.hash.slice(1) || null);
-      }
-    };
-    document.addEventListener("click", handleClick);
-    return () => document.removeEventListener("click", handleClick);
-  }, [openGuide]);
-  useEffect(() => {
-    if (showResult) {
-      setGuidePage(null);
-    }
-  }, [showResult]);
-  const { onReadMore } = props;
-  const handleReadMore = useCallback(
-    (ev) => {
-      onReadMore(ev);
-      openGuide("about");
-    },
-    [onReadMore, openGuide],
-  );
-  const handleGetStarted = useCallback(() => {
-    closeGuide();
-    document.querySelector(".id-input")?.focus();
-  }, [closeGuide]);
-
   return (
     <div
       className={cx(className, "flex min-h-dvh w-full flex-col bg-background")}
@@ -151,17 +68,7 @@ const ZBib = (props) => {
       <SiteBar current="https://cite.mickschroeder.com" className="shrink-0" />
       <div className="flex min-h-dvh w-full flex-col">
         <header className="w-full shrink-0">
-          <Navigation
-            accessory={
-              <>
-                <GuideMenu
-                  guidePage={guidePage}
-                  onGuidePageChange={openGuide}
-                />
-                <AccountButton />
-              </>
-            }
-          />
+          <Navigation accessory={<AccountButton />} />
         </header>
 
         <div className="zotero-bib-inner flex min-h-0 flex-1 flex-col">
@@ -288,28 +195,6 @@ const ZBib = (props) => {
         <StatusBar />
       </div>
 
-      <Dialog
-        open={Boolean(guidePage)}
-        onOpenChange={(open) => !open && closeGuide()}
-      >
-        <DialogContent
-          showCloseButton={false}
-          aria-describedby={undefined}
-          className="flex h-[min(85dvh,52rem)] max-w-[calc(100%-1rem)] flex-col gap-0 overflow-hidden p-0 sm:max-w-3xl"
-        >
-          <DialogTitle className="sr-only">{guideLabel}</DialogTitle>
-          {guidePage && (
-            <GuidePane
-              page={guidePage}
-              anchor={guideAnchor}
-              onPageChange={openGuide}
-              onClose={closeGuide}
-              onGetStartedClick={handleGetStarted}
-            />
-          )}
-        </DialogContent>
-      </Dialog>
-
       {props.messages.length > 0 && (
         <div className="pointer-events-none fixed inset-x-0 bottom-4 z-50 flex flex-col items-center gap-2 px-3">
           {props.messages.map((message) => (
@@ -321,10 +206,10 @@ const ZBib = (props) => {
                 {...message}
                 {...pick(props, [
                   "onDismiss",
+                  "onReadMore",
                   "onUndoDelete",
                   "onShowDuplicate",
                 ])}
-                onReadMore={handleReadMore}
               />
             </div>
           ))}
@@ -501,9 +386,6 @@ ZBib.propTypes = {
   onCitationModifierChange: PropTypes.func.isRequired,
   onDismiss: PropTypes.func.isRequired,
   onGetStartedClick: PropTypes.func,
-  onHelpClick: PropTypes.func.isRequired,
-  onAboutClick: PropTypes.func.isRequired,
-  onExamplesClick: PropTypes.func.isRequired,
   onBibliographyClick: PropTypes.func.isRequired,
   onAddCitationClick: PropTypes.func.isRequired,
   onReadMore: PropTypes.func.isRequired,

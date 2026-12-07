@@ -5,7 +5,7 @@ const WhatsThis = () => {
   const intl = useIntl();
   return (
     <a
-      href="/faq#where-is-my-bibliography-stored"
+      href="/help#where-is-my-bibliography-stored"
       title={intl.formatMessage({
         id: `zbib.whatsThis`,
         defaultMessage: "Learn more about this",

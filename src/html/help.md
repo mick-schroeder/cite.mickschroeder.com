@@ -1,51 +1,4 @@
-<nav>
-  <ul>
-  	<li><a href="#general">General</a></li>
-  	<li><a href="#getting-started">Getting Started</a></li>
-  	<li><a href="#fixing-problems">Fixing Problems</a></li>
-  </ul>
-</nav>
-
-## General
-
-### What is Mick Schroeder's Citation Generator?
-
-This is a free, open-source tool that helps you create bibliographies quickly on any device. You don’t need an account or any special software — everything runs in your browser. It builds on the same open research infrastructure that powers Zotero, ensuring accurate data and wide support for academic sources.
-
-### How much does it cost?
-
-Nothing at all. The generator is completely free and open-source software.
-
-### How are my queries handled?
-
-Queries are resolved through [Zotero Translators](https://github.com/zotero/translators), an open-source community project that extracts citation metadata from thousands of sources.
-
-### What citation styles are available?
-
-The generator supports over 9,000 [Citation Style Language (CSL)](http://citationstyles.org/) styles, including AMA, APA, MLA, NLM, Chicago/Turabian, and Vancouver.  
-You can preview styles in the [Zotero Style Repository](https://www.zotero.org/styles) or the [CSL visual editor](http://editor.citationstyles.org/searchByExample/).
-
-Styles are maintained in the [official CSL repository](https://github.com/citation-style-language/styles), released under the [CC BY-SA 3.0 license](http://creativecommons.org/licenses/by-sa/3.0/).
-
-### Where is my bibliography stored?
-
-Your bibliography is kept locally in your browser’s storage. That means if you close the page and return later, your entries will still be there.
-
-If you use private/incognito mode, the data is cleared as soon as you close the window. Some browsers or cleaning tools may also wipe this storage.
-
-If you sign in with Apple or Google, your bibliographies are also saved to your account and kept in sync on every device where you sign in. Signing in is optional, and you can delete your account, along with everything saved to it, at any time.
-
-### How long does it stay there?
-
-The data remains until you delete it or clear your browser cache. Some browsers (e.g., Safari/iOS) automatically clear local storage for inactive sites after a set period. If you need long-term persistence, sign in: bibliographies saved to your account stay there until you delete them.
-
-<h3 id="privacy">Is my data private?</h3>
-
-Your bibliography is stored in your browser, and in your account if you sign in. When you look up a citation, what you entered is sent to our server to find it. See the [Privacy Policy](https://www.mickschroeder.com/privacy-policy/).
-
----
-
-## Getting Started
+## Getting started
 
 ### How do I add items to my bibliography?
 
@@ -53,6 +6,22 @@ Your bibliography is stored in your browser, and in your account if you sign in.
 - **Use identifiers**: Add an ISBN, DOI, PubMed ID (PMID), or arXiv ID for precise matches.
 - **Search by title**: Enter a title (plus author/year if you like) and select the correct version.
 - **Manual entry**: If all else fails, you can type details directly by choosing _Manual Entry_.
+
+### What can I look up?
+
+Try an example:
+
+- **Website**: [a New England Journal of Medicine article](/?q=https%3A%2F%2Fwww.nejm.org%2Fdoi%2Ffull%2F10.1056%2FNEJMoa1403108)
+- **PubMed ID**: [30280635](/?q=30280635)
+- **DOI**: [10.1126/science.169.3946.635](/?q=10.1126%2Fscience.169.3946.635)
+- **ISBN**: [0323040683](/?q=0323040683)
+- **Library catalog**: [a WorldCat record](/?q=https%3A%2F%2Fwww.worldcat.org%2Ftitle%2Foclc%2F318877771)
+- **Academic database**: [a JSTOR article](/?q=https%3A%2F%2Fwww.jstor.org%2Fstable%2F10.1086%2F683612)
+- **Publisher**: [a SpringerLink article](/?q=https%3A%2F%2Flink.springer.com%2Farticle%2F10.1007%2Fs00134-020-06106-6)
+
+### How do I edit or delete an item?
+
+Click a bibliography entry to edit its details, or the trash icon next to it to delete it. To remove every entry, choose _Delete bibliography_.
 
 ### How do I add in-text citations or notes?
 
@@ -80,9 +49,32 @@ Yes.
 
 Yes. Link to `/import?q=[url]`, where `url` points to a BibTeX, RIS, or other supported file. Visitors can then pull that citation data into their bibliography.
 
----
+### What citation styles are available?
 
-## Fixing Problems
+The generator supports over 10,000 [Citation Style Language (CSL)](http://citationstyles.org/) styles, including AMA, APA, MLA, NLM, Chicago/Turabian, and Vancouver.  
+You can preview styles in the [Zotero Style Repository](https://www.zotero.org/styles) or the [CSL visual editor](http://editor.citationstyles.org/searchByExample/).
+
+Styles are maintained in the [official CSL repository](https://github.com/citation-style-language/styles), released under the [CC BY-SA 3.0 license](http://creativecommons.org/licenses/by-sa/3.0/).
+
+## Storage and privacy
+
+### Where is my bibliography stored?
+
+Your bibliography is kept locally in your browser’s storage. That means if you close the page and return later, your entries will still be there.
+
+If you use private/incognito mode, the data is cleared as soon as you close the window. Some browsers or cleaning tools may also wipe this storage.
+
+If you sign in with Apple or Google, your bibliographies are also saved to your account and kept in sync on every device where you sign in. Signing in is optional, and you can delete your account, along with everything saved to it, at any time.
+
+### How long does it stay there?
+
+The data remains until you delete it or clear your browser cache. Some browsers (e.g., Safari/iOS) automatically clear local storage for inactive sites after a set period. If you need long-term persistence, sign in: bibliographies saved to your account stay there until you delete them.
+
+<h3 id="privacy">Is my data private?</h3>
+
+Your bibliography is stored in your browser, and in your account if you sign in. When you look up a citation, what you entered is sent to our server to find it. See the [Privacy Policy](https://www.mickschroeder.com/privacy-policy/).
+
+## Fixing problems
 
 ### I tried adding an item and got an error. What now?
 
@@ -113,4 +105,4 @@ Styles evolve, and sometimes teachers or publishers have specific requirements. 
 
 <h3 id="help">Something else isn’t working. Where can I get help?</h3>
 
-Please open an issue in the [GitHub repository](https://github.com/mick-schroeder/cite.mickschroeder.com). If you have coding skills, you’re welcome to suggest or contribute fixes.
+Email [support@mickschroeder.com](mailto:support@mickschroeder.com?subject=Citation%20Generator) with the link or identifier you tried. You can also open an issue, or suggest a fix, in the [GitHub repository](https://github.com/mick-schroeder/cite.mickschroeder.com).

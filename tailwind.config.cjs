@@ -31,9 +31,9 @@ module.exports = {
     },
     extend: {
       fontFamily: {
+        // Not plain Helvetica: Windows swaps in Arial for it
         sans: [
           "Helvetica Neue",
-          "Helvetica",
           "Inter Tight",
           "Arial",
           ...fontFamily.sans,

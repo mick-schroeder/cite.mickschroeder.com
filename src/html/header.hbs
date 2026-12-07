@@ -1,0 +1,17 @@
+<header class="flex min-h-[3.25rem] items-center gap-4 px-4 py-3 sm:px-6">
+  <a href="/" class="text-lg font-bold tracking-tight">Citation Generator</a>
+  <!-- Same links as navigation.tsx -->
+  <nav aria-label="Site Navigation" class="ml-auto whitespace-nowrap">
+    <ul class="flex gap-4 text-sm text-muted-foreground">
+      {{#each links}}
+        <li>
+          <a
+            href="/{{name}}"
+            class="hover:text-foreground aria-[current=page]:text-foreground"
+            aria-current="{{current}}"
+          >{{title}}</a>
+        </li>
+      {{/each}}
+    </ul>
+  </nav>
+</header>

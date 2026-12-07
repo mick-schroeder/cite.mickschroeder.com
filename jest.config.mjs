@@ -14,7 +14,6 @@ export default {
   moduleNameMapper: {
     "^web-worker:(?:..?/)+(.*)$": "<rootDir>/test/mocks/$1",
     "^@/(.*)$": "<rootDir>/src/js/$1",
-    "\\.md$": "<rootDir>/test/mocks/markdown.js",
     // '^file-saver$': '<rootDir>/test/mocks/file-saver.js',
   },
   setupFiles: ["./test/utils/jest-setup.js"],

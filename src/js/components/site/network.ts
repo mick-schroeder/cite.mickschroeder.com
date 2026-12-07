@@ -4,6 +4,7 @@
 export const OWNER = {
   name: "Mick Schroeder, LLC",
   url: "https://www.mickschroeder.com/",
+  support: "support@mickschroeder.com",
   privacy: "https://www.mickschroeder.com/privacy-policy/",
   terms: "https://www.mickschroeder.com/terms/",
 }

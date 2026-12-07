@@ -3,7 +3,7 @@
 const config = require("config");
 const fs = require("fs-extra");
 const Handlebars = require("handlebars");
-const { addAnchors, renderFaqMarkdown } = require("./faq-html.cjs");
+const { addAnchors, renderMarkdown } = require("./markdown-html.cjs");
 const path = require("path");
 
 Handlebars.registerHelper("json", (context) => JSON.stringify(context));
@@ -44,27 +44,76 @@ const jsonLd = {
   ],
 };
 
-const buildFaqPage = async () => {
-  const faqMarkdown = await fs.readFile(
-    path.join(__dirname, "..", "src", "html", "faq.md"),
+const htmlDir = path.join(__dirname, "..", "src", "html");
+const buildDir = path.join(__dirname, "..", "build");
+
+// The pages in the menu, in order. Their text is in src/html/<name>.md.
+const pages = [
+  {
+    name: "about",
+    title: "About",
+    intro:
+      "Free, open-source citations from PubMed, journals, websites and books.",
+    description:
+      "How Mick Schroeder's free, open-source citation generator works: Zotero translators and more than 10,000 citation styles.",
+  },
+  {
+    name: "help",
+    title: "Help",
+    intro: "Find an answer below, or email us.",
+    description:
+      "Help with Mick Schroeder's free citation generator: adding and exporting citations, where your bibliography is stored, fixing problems and contact.",
+    // Same as OWNER.support in src/js/components/site/network.ts
+    email: "support@mickschroeder.com",
+  },
+];
+
+// The page header, with the current page marked in the menu
+const renderHeader = async (current) => {
+  const template = Handlebars.compile(
+    await fs.readFile(path.join(htmlDir, "header.hbs"), "utf8"),
   );
-  const faqTemplate = await fs.readFile(
-    path.join(__dirname, "..", "src", "html", "faq.hbs"),
-  );
-  const dstFile = path.join(__dirname, "..", "build", "faq.html");
-  const template = Handlebars.compile(faqTemplate.toString());
-  const faqHTML = renderFaqMarkdown(faqMarkdown.toString());
-  const output = addAnchors(await template({ faq: faqHTML }));
-  await fs.writeFile(dstFile, doctype + output);
-  console.log("faq page generated");
+  const links = pages.map(({ name, title }) => ({
+    name,
+    title,
+    current: name === current ? "page" : "false",
+  }));
+  return template({ links });
 };
+
+const buildMarkdownPage = async (page) => {
+  const markdown = await fs.readFile(
+    path.join(htmlDir, `${page.name}.md`),
+    "utf8",
+  );
+  const template = Handlebars.compile(
+    await fs.readFile(path.join(htmlDir, "page.hbs"), "utf8"),
+  );
+  const output = addAnchors(
+    template({
+      ...page,
+      header: await renderHeader(page.name),
+      content: renderMarkdown(markdown),
+    }),
+  );
+  await fs.writeFile(
+    path.join(buildDir, `${page.name}.html`),
+    doctype + output,
+  );
+  console.log(`${page.name} page generated`);
+};
+
 const buildPage = async (pageName) => {
   const indexConfig = config.get("indexConfig");
-  const srcFile = path.join(__dirname, "..", "src", "html", `${pageName}.hbs`);
-  const dstFile = path.join(__dirname, "..", "build", `${pageName}.html`);
+  const srcFile = path.join(htmlDir, `${pageName}.hbs`);
+  const dstFile = path.join(buildDir, `${pageName}.html`);
   const page = await fs.readFile(srcFile);
   const template = Handlebars.compile(page.toString());
-  const output = await template({ indexConfig, jsonLd });
+  const output = await template({
+    indexConfig,
+    jsonLd,
+    header: await renderHeader(),
+  });
 
   await fs.writeFile(dstFile, doctype + output);
   console.log(
@@ -73,7 +122,10 @@ const buildPage = async (pageName) => {
 };
 
 (async () => {
-  const dstDir = path.join(__dirname, "..", "build");
-  await fs.ensureDir(dstDir);
-  await Promise.all([buildPage("index"), buildPage("404"), buildFaqPage()]);
+  await fs.ensureDir(buildDir);
+  await Promise.all([
+    buildPage("index"),
+    buildPage("404"),
+    ...pages.map(buildMarkdownPage),
+  ]);
 })();

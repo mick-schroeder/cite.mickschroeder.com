@@ -21,7 +21,7 @@ if (targetDom) {
   );
   ZoteroBibComponent.init(targetDom, config);
 } else {
-  new SmoothScroll('main.faq a[href*="#"]', { offset: 16 });
+  new SmoothScroll('main.page a[href*="#"]', { offset: 16 });
   const siteBar = document.getElementById("site-bar");
   if (siteBar) {
     createRoot(siteBar).render(
