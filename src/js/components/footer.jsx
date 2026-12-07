@@ -24,6 +24,15 @@ const Footer = () => (
 
 export default memo(Footer);
 
+// Reopens Google's consent message.
+const openPrivacyChoices = () => {
+  window.googlefc = window.googlefc || {};
+  window.googlefc.callbackQueue = window.googlefc.callbackQueue || [];
+  window.googlefc.callbackQueue.push(() =>
+    window.googlefc.showRevocationMessage?.(),
+  );
+};
+
 // The page footer: the shared Mick Schroeder footer, like the other sites. The
 // full license text is on the About page.
 export const StatusBar = memo(() => (
@@ -37,6 +46,16 @@ export const StatusBar = memo(() => (
         Forked from ZoteroBib © 2018 Corporation for Digital Scholarship.
         Licensed under the GNU AGPL.
       </p>
+      {/* Only on pages that load AdSense; the FAQ doesn't */}
+      {document.querySelector("script[src*='adsbygoogle']") && (
+        <button
+          type="button"
+          className="w-fit underline hover:text-foreground"
+          onClick={openPrivacyChoices}
+        >
+          Privacy and cookie settings
+        </button>
+      )}
     </SiteFooter>
   </div>
 ));

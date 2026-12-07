@@ -6,6 +6,7 @@ import { Button as ShadcnButton } from "./ui/button";
 import { Dialog, DialogContent, DialogTitle } from "./ui/dialog";
 import { X } from "lucide-react";
 import { pick } from "web-common/utils";
+import AdSlot from "./ad-slot";
 import BibliographySection from "./bibliographySection";
 import {
   BibliographyMenu,
@@ -283,6 +284,7 @@ const ZBib = (props) => {
           </main>
         </div>
 
+        <AdSlot />
         <StatusBar />
       </div>
 
