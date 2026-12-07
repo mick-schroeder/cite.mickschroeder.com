@@ -28,9 +28,18 @@ async function copyRootAssets() {
   );
   // Kept outside src/static so they aren't also served from there: Cloudflare
   // config (response headers, and redirects for the old terms and privacy URLs,
-  // now on www.mickschroeder.com) and the icons for the links between sites.
+  // now on www.mickschroeder.com), the site's own icons, at the same addresses as
+  // on the other sites, and the icons for the links between sites.
   // Required, so a missing one fails the build.
-  for (const fname of ["_headers", "_redirects", "site-icons"]) {
+  for (const fname of [
+    "_headers",
+    "_redirects",
+    "favicon.ico",
+    "favicon.svg",
+    "icons",
+    "site.webmanifest",
+    "site-icons",
+  ]) {
     await fs.copy(
       path.join(projectRoot, "src", fname),
       path.join(buildDir, fname),
@@ -45,7 +54,7 @@ async function copyRootAssets() {
 
 copyRootAssets().catch((err) => {
   console.error("[copy-root-assets] Error:", err);
-  // Optional files are skipped above; this only fires when _headers,
-  // _redirects or site-icons is missing, which would deploy the site without them.
+  // Optional files are skipped above; this only fires when a required one is
+  // missing, which would deploy the site without it.
   process.exit(1);
 });
