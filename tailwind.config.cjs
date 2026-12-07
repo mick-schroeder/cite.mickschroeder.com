@@ -50,6 +50,26 @@ module.exports = {
           DEFAULT: color("primary"),
           foreground: color("primary-foreground"),
         },
+        brand: {
+          DEFAULT: color("brand"),
+          foreground: color("brand-foreground"),
+          news: {
+            DEFAULT: color("brand-news"),
+            foreground: color("brand-news-foreground"),
+          },
+          movies: {
+            DEFAULT: color("brand-movies"),
+            foreground: color("brand-movies-foreground"),
+          },
+          cite: {
+            DEFAULT: color("brand-cite"),
+            foreground: color("brand-cite-foreground"),
+          },
+          potato: {
+            DEFAULT: color("brand-potato"),
+            foreground: color("brand-potato-foreground"),
+          },
+        },
         secondary: {
           DEFAULT: color("secondary"),
           foreground: color("secondary-foreground"),

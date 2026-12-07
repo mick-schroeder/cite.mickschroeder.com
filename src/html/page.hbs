@@ -17,8 +17,10 @@
     <meta property="og:url" content="https://cite.mickschroeder.com/{{name}}" />
     <meta
       property="og:image"
-      content="https://cite.mickschroeder.com/static/images/schroeder-cite-card.png"
+      content="https://cite.mickschroeder.com/static/images/og-card.png"
     />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="stylesheet" type="text/css" href="/static/tailwind.css" />
@@ -51,7 +53,7 @@
           <!-- Same markup as site-email.tsx on the other sites -->
           <a
             href="mailto:{{email}}?subject=Citation%20Generator"
-            class="mt-6 inline-block text-xl font-bold tracking-tight hover:text-primary min-[360px]:text-2xl sm:text-4xl"
+            class="mt-6 inline-block text-xl font-bold tracking-tight underline-offset-4 hover:text-primary hover:underline min-[360px]:text-2xl sm:text-4xl"
           >
             {{email}}
           </a>

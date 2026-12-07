@@ -1,5 +1,5 @@
-// The large title every Mick Schroeder site opens with: whose it is, the site's
-// name, then a line about it. One size and place on every site, so nothing jumps
+// The large title every Mick Schroeder site opens with: whose it is, in the site's
+// accent colour, the site's name, then a line about it. One size and place on every site, so nothing jumps
 // between them; 11.5vw keeps the longest name, Citation Generator, on one line.
 // Static, and only stock Tailwind and shadcn colour classes, like SiteNetwork.
 import type { ReactNode } from "react"
@@ -27,7 +27,7 @@ export function SiteTitle({
       >
         {owner && (
           <>
-            <span className="mb-[0.3em] block text-[clamp(1.5rem,4vw,3.25rem)] leading-none font-bold tracking-[-0.03em]">
+            <span className="mb-[0.3em] block text-[clamp(1.5rem,4vw,3.25rem)] leading-none font-bold tracking-[-0.03em] text-primary">
               {owner}
             </span>{" "}
           </>

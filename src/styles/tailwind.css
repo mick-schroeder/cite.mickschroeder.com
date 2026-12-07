@@ -15,14 +15,28 @@
   /* The colours every Mick Schroeder site uses: always dark */
   :root {
     color-scheme: dark;
+    /* The mick schroeder palette, the same on every site: each colour
+     comes from that site's icon, except cite's: its pink looks like an error */
+    --brand: #34d399;
+    --brand-foreground: #022c22;
+    --brand-news: #33abff;
+    --brand-news-foreground: #04202f;
+    --brand-movies: #f5f5f4;
+    --brand-movies-foreground: #1c1917;
+    --brand-cite: #34d399;
+    --brand-cite-foreground: #022c22;
+    --brand-potato: #eab994;
+    --brand-potato-foreground: #25160f;
+    /* This site's accent, the only colour that differs between sites */
+    --primary: var(--brand-cite);
+    --primary-foreground: var(--brand-cite-foreground);
+    /* The rest of the shared scheme */
     --background: #000;
     --foreground: #f5f5f4;
     --card: #000;
     --card-foreground: oklch(0.985 0.001 106.423);
     --popover: oklch(0.216 0.006 56.043);
     --popover-foreground: oklch(0.985 0.001 106.423);
-    --primary: #34d399;
-    --primary-foreground: #022c22;
     --secondary: oklch(0.274 0.006 286.033);
     --secondary-foreground: oklch(0.985 0 0);
     --muted: oklch(0.268 0.007 34.298);

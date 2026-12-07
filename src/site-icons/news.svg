@@ -1,5 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
-  <rect width="48" height="48" rx="10" fill="#009A49"/>
+  <defs>
+    <linearGradient id="news-blue" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#59d2ff"/>
+      <stop offset="100%" stop-color="#0882ff"/>
+    </linearGradient>
+  </defs>
+  <rect width="48" height="48" rx="10" fill="url(#news-blue)"/>
   <svg x="9" y="9" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
     <path d="m18 14 4 4-4 4"/>
     <path d="m18 2 4 4-4 4"/>
