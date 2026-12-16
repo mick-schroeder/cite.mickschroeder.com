@@ -42,4 +42,9 @@ export const NETWORK: Site[] = [
     icon: "/site-icons/potatogame.svg",
     dark: true,
   },
+  {
+    name: "cascade7",
+    url: "https://cascade7.mickschroeder.com/",
+    icon: "/site-icons/cascade7.svg",
+  },
 ]
