@@ -65,10 +65,6 @@ module.exports = {
             DEFAULT: color("brand-cite"),
             foreground: color("brand-cite-foreground"),
           },
-          potato: {
-            DEFAULT: color("brand-potato"),
-            foreground: color("brand-potato-foreground"),
-          },
         },
         secondary: {
           DEFAULT: color("secondary"),

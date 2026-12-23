@@ -25,8 +25,6 @@
     --brand-movies-foreground: #1c1917;
     --brand-cite: #34d399;
     --brand-cite-foreground: #022c22;
-    --brand-potato: #eab994;
-    --brand-potato-foreground: #25160f;
     /* This site's accent, the only colour that differs between sites */
     --primary: var(--brand-cite);
     --primary-foreground: var(--brand-cite-foreground);
